@@ -24,7 +24,7 @@ try {
   <link rel="stylesheet" href="https://www.w3schools.com/w3css/6/w3.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:300,400,600,700,800">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/assets/css/style.css') ?>">
 </head>
 
 <body>
@@ -84,8 +84,12 @@ try {
         <p class="home-tagline">Pause the Books, Taste the Ocean.</p>
         <a href="#menu" class="start-order-btn">START ORDER</a>
       </div>
-      <button type="button" class="home-crab" aria-label="Create another crab">
-        <img src="assets/images/crab.png" alt="">
+      <button type="button" class="home-crab home-crab-original" aria-label="Create another crab">
+        <span class="crab-speech-bubble" aria-live="polite">
+          <span class="crab-speech-text"></span><span class="crab-speech-cursor" aria-hidden="true">|</span>
+        </span>
+        <img class="crab-friend-plate" src="assets/images/my-friend.png" alt="" aria-hidden="true">
+        <img class="crab-body" src="assets/images/crab.png" alt="">
       </button>
     </section>
 
@@ -398,7 +402,7 @@ try {
   <script>
     window.OCEANBITE_MENU_ITEMS = <?= json_encode($menuItems, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
   </script>
-  <script src="assets/js/script.js"></script>
+  <script src="assets/js/script.js?v=<?= filemtime(__DIR__ . '/assets/js/script.js') ?>"></script>
 
 </body>
 </html>

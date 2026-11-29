@@ -64,12 +64,47 @@ document.addEventListener("DOMContentLoaded", () => {
   initHeroObserver();
   initVolleyballCursor();
   initCrabSpawning();
+  initCrabSpeechTypewriter();
   initTopSellingAnimations();
   syncMusicToggle();
   renderMenu();
   updateCartUI();
   loadMenuItemsFallback();
 });
+
+function initCrabSpeechTypewriter() {
+  const originalCrab = document.querySelector(".home-crab-original");
+  const textEl = originalCrab?.querySelector(".crab-speech-text");
+  if (!textEl) return;
+
+  const lines = [
+    { text: "Look! It's my friend, shrimp!", holdMs: 1800 },
+    { text: "He's best-selling!", holdMs: 2800 }
+  ];
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    textEl.textContent = lines.map(line => line.text).join(" ");
+    return;
+  }
+
+  let lineIndex = 0;
+  let charIndex = 0;
+  const typeNext = () => {
+    const currentLine = lines[lineIndex];
+    if (charIndex <= currentLine.text.length) {
+      textEl.textContent = currentLine.text.slice(0, charIndex);
+      charIndex++;
+      window.setTimeout(typeNext, charIndex <= currentLine.text.length ? 55 : currentLine.holdMs);
+      return;
+    }
+
+    charIndex = 0;
+    lineIndex = (lineIndex + 1) % lines.length;
+    textEl.textContent = "";
+    window.setTimeout(typeNext, 350);
+  };
+
+  typeNext();
+}
 
 function initCrabSpawning() {
   const home = document.getElementById("home");
@@ -90,9 +125,15 @@ function initCrabSpawning() {
     const crab = event.target.closest(".home-crab");
     if (!crab) return;
 
-    const newCrab = crab.cloneNode(true);
-    newCrab.classList.remove("is-spawning", "is-disappearing");
-    newCrab.disabled = false;
+    const newCrab = document.createElement("button");
+    newCrab.type = "button";
+    newCrab.className = "home-crab";
+    newCrab.setAttribute("aria-label", "Create another crab");
+    const crabBody = document.createElement("img");
+    crabBody.className = "crab-body";
+    crabBody.src = "assets/images/crab.png";
+    crabBody.alt = "";
+    newCrab.appendChild(crabBody);
     newCrab.style.left = `${crab.offsetLeft}px`;
     if (!prefersReducedMotion.matches) {
       const maxJumpHeight = Math.max(0, home.clientHeight - crab.offsetHeight - 48);

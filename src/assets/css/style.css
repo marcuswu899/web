@@ -317,16 +317,86 @@ body, h1, h2, h3, h4, h5, h6 {
   height: auto;
   padding: 0;
   border: 0;
+  overflow: visible;
   background: transparent;
   cursor: pointer;
   animation: crab-patrol 20s ease-in-out infinite alternate,
     crab-bob 0.7s ease-in-out infinite alternate;
 }
 
-.home-crab img {
+.home-crab img.crab-body {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.home-crab .crab-friend-plate {
+  position: absolute;
+  left: 50%;
+  bottom: 62%;
+  transform: translateX(-50%);
+  width: 114%;
+  height: auto;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 4px 6px rgba(7, 59, 76, 0.35));
+}
+
+.crab-speech-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 46px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(215px, 64vw);
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #073b4c;
+  border: 2px solid #073b4c;
+  box-shadow: 0 8px 20px rgba(7, 59, 76, 0.28);
+  font-size: clamp(0.72rem, 1.3vw, 0.85rem);
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.crab-speech-bubble::before,
+.crab-speech-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+
+.crab-speech-bubble::before {
+  bottom: -11px;
+  border-width: 10px 8px 0 8px;
+  border-color: #073b4c transparent transparent transparent;
+}
+
+.crab-speech-bubble::after {
+  bottom: -7px;
+  border-width: 8px 6px 0 6px;
+  border-color: rgba(255, 255, 255, 0.96) transparent transparent transparent;
+}
+
+.crab-speech-cursor {
+  display: inline-block;
+  margin-left: 1px;
+  font-weight: 700;
+  color: #e76f51;
+  animation: crab-cursor-blink 0.75s steps(1) infinite;
+}
+
+@keyframes crab-cursor-blink {
+  50% { opacity: 0; }
 }
 
 .home-crab:focus-visible {
@@ -1792,7 +1862,8 @@ body, h1, h2, h3, h4, h5, h6 {
     animation: none;
   }
   .home-crab.is-spawning img,
-  .home-crab.is-disappearing {
+  .home-crab.is-disappearing,
+  .crab-speech-cursor {
     animation: none;
   }
   .delivery-submarine {

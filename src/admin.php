@@ -283,7 +283,7 @@ if ($isLoggedIn && $pdo instanceof PDO) {
   <title>OceanBite Admin — Menu Manager</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:400,600,700,800">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/admin.css?v=<?= filemtime(__DIR__ . '/assets/css/admin.css') ?>">
 </head>
 <body>
 
