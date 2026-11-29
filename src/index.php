@@ -24,7 +24,7 @@ try {
   <link rel="stylesheet" href="https://www.w3schools.com/w3css/6/w3.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:300,400,600,700,800">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
 <body>
@@ -38,7 +38,7 @@ try {
   <nav class="w3-sidebar w3-collapse w3-white" id="mySidebar">
     <button data-action="menu-close" class="w3-button w3-hide-large w3-right w3-large sidebar-close-btn" aria-label="Close menu">&times;</button>
     <div class="sidebar-brand">
-      <img src="images/whale-sidebar.png" alt="" aria-hidden="true">
+      <img src="assets/images/whale-sidebar.png" alt="" aria-hidden="true">
       <h1>OCEANBITE</h1>
       <p>Campus Virtual Kitchen</p>
     </div>
@@ -50,7 +50,7 @@ try {
         <i class="fa fa-cutlery fa-fw w3-margin-right"></i>MENU
       </a>
       <a href="#topSellingTitle" data-action="top-selling-nav" class="w3-bar-item w3-button nav-link">
-        <img class="sidebar-nav-icon" src="images/top-selling.png" alt="" aria-hidden="true">TOP-SELLING
+        <img class="sidebar-nav-icon" src="assets/images/top-selling.png" alt="" aria-hidden="true">TOP-SELLING
       </a>
       <a href="#checkoutHeader" data-action="menu-close" class="w3-bar-item w3-button nav-link">
         <i class="fa fa-credit-card fa-fw w3-margin-right"></i>CHECKOUT
@@ -85,7 +85,7 @@ try {
         <a href="#menu" class="start-order-btn">START ORDER</a>
       </div>
       <button type="button" class="home-crab" aria-label="Create another crab">
-        <img src="images/crab.png" alt="">
+        <img src="assets/images/crab.png" alt="">
       </button>
     </section>
 
@@ -152,7 +152,7 @@ try {
         </div>
 
         <div class="checkout-sea-life" aria-hidden="true">
-          <img src="images/checkout-octopus.svg" alt="" />
+          <img src="assets/images/checkout-octopus.svg" alt="" />
         </div>
 
         <div class="checkout-grid">
@@ -260,7 +260,7 @@ try {
           </div>
           <button type="button" class="delivery-submarine" aria-label="Boost submarine">
             <span class="submarine-wake" aria-hidden="true"></span>
-            <img src="images/checkout-submarine.png" alt="">
+            <img src="assets/images/checkout-submarine.png" alt="">
           </button>
         </div>
       </div>
@@ -269,7 +269,7 @@ try {
     <!-- 5. Footer Section -->
     <footer id="contact" class="site-footer">
       <div class="footer-contact">
-        <img src="images/contact.png" alt="Contact Us" class="footer-contact-img">
+        <img src="assets/images/contact.png" alt="Contact Us" class="footer-contact-img">
         <span>0966092556</span>
       </div>
       <div class="footer-credit">
@@ -323,7 +323,7 @@ try {
   </div>
 
   <audio id="backgroundMusic" autoplay loop preload="auto" muted>
-    <source src="music/Oceans%20(Where%20Feet%20May%20Fail).mp3" type="audio/mpeg">
+    <source src="assets/music/Oceans%20(Where%20Feet%20May%20Fail).mp3" type="audio/mpeg">
   </audio>
 
   <!-- Cart Slide-in Drawer -->
@@ -383,7 +383,7 @@ try {
   </div>
 
   <div id="volleyballCursor" class="volleyball-cursor" aria-hidden="true">
-    <img src="images/fish-cursor.png" alt="" draggable="false" />
+    <img src="assets/images/fish-cursor.png" alt="" draggable="false" />
   </div>
 
   <div id="cartToast" class="cart-toast" role="status" aria-live="polite" aria-atomic="true">
@@ -398,7 +398,7 @@ try {
   <script>
     window.OCEANBITE_MENU_ITEMS = <?= json_encode($menuItems, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
   </script>
-  <script src="script.js"></script>
+  <script src="assets/js/script.js"></script>
 
 </body>
 </html>

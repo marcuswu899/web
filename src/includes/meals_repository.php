@@ -7,7 +7,7 @@ const MEAL_CATEGORIES = [
     'drinks-snacks' => 'Drinks & Snacks',
 ];
 
-const DEFAULT_MEAL_IMAGE = 'images/meals/Clam Pasta.jpg';
+const DEFAULT_MEAL_IMAGE = 'assets/images/meals/Clam Pasta.jpg';
 
 /**
  * Map a database row from `meals` into the shape expected by storefront JS.
@@ -161,11 +161,11 @@ function deleteMeal(PDO $pdo, int $id): void
 }
 
 /**
- * List available meal image paths inside images/meals/.
+ * List available meal image paths inside assets/images/meals/.
  */
 function listAvailableMealImages(string $projectRoot): array
 {
-    $mealsDir = rtrim($projectRoot, '/\\') . '/images/meals';
+    $mealsDir = rtrim($projectRoot, '/\\') . '/assets/images/meals';
     if (!is_dir($mealsDir)) {
         return [DEFAULT_MEAL_IMAGE];
     }
@@ -182,7 +182,7 @@ function listAvailableMealImages(string $projectRoot): array
         }
         $ext = strtolower(pathinfo($entry, PATHINFO_EXTENSION));
         if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
-            $images[] = 'images/meals/' . $entry;
+            $images[] = 'assets/images/meals/' . $entry;
         }
     }
 

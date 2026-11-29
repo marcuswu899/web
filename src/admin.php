@@ -102,7 +102,7 @@ function validateMealInput(array $post, array $availableImages): array
 }
 
 /**
- * Handle an optional uploaded image file and return its relative path under images/meals/.
+ * Handle an optional uploaded image file and return its relative path under assets/images/meals/.
  */
 function handleOptionalImageUpload(array $file, string $mealName, array &$errors): ?string
 {
@@ -137,10 +137,10 @@ function handleOptionalImageUpload(array $file, string $mealName, array &$errors
     $safeStem = preg_replace('/[^a-zA-Z0-9_-]+/', '-', trim($mealName)) ?? '';
     $safeStem = trim($safeStem, '-') ?: 'meal';
     $filename = sprintf('%s-%s.%s', substr($safeStem, 0, 50), date('YmdHis'), $mimeToExt[$mime]);
-    $targetDir = __DIR__ . '/images/meals';
+    $targetDir = __DIR__ . '/assets/images/meals';
 
     if (!is_dir($targetDir) && !mkdir($targetDir, 0775, true)) {
-        $errors[] = 'Unable to prepare images/meals directory for upload.';
+        $errors[] = 'Unable to prepare assets/images/meals directory for upload.';
         return null;
     }
 
@@ -149,7 +149,7 @@ function handleOptionalImageUpload(array $file, string $mealName, array &$errors
         return null;
     }
 
-    return 'images/meals/' . $filename;
+    return 'assets/images/meals/' . $filename;
 }
 
 $pdo = null;
@@ -283,14 +283,14 @@ if ($isLoggedIn && $pdo instanceof PDO) {
   <title>OceanBite Admin — Menu Manager</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:400,600,700,800">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
 </head>
 <body>
 
   <header class="admin-header">
     <div class="admin-header-inner">
       <div class="admin-brand">
-        <img src="images/whale-sidebar.png" alt="">
+        <img src="assets/images/whale-sidebar.png" alt="">
         <div>
           <h1>OCEANBITE ADMIN</h1>
           <span>Menu Management Console</span>

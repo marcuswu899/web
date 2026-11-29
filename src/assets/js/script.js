@@ -1,4 +1,4 @@
-    const DEFAULT_MEAL_IMAGE = "images/meals/Clam Pasta.jpg";
+    const DEFAULT_MEAL_IMAGE = "assets/images/meals/Clam Pasta.jpg";
     let MENU_ITEMS = Array.isArray(window.OCEANBITE_MENU_ITEMS) ? window.OCEANBITE_MENU_ITEMS : [];
 
     function escapeHtml(value) {

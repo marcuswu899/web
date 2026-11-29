@@ -28,13 +28,14 @@ Username : admin
 Password : admin
 Features : Add, edit, and remove menu items stored in MySQL.
 
-4. Project Structure
---------------------
-- index.php                    Main storefront page (OceanBite Virtual Kitchen)
-- admin.php / admin.css        Administrator menu management console
-- api/meals.php                JSON endpoint returning menu items from MySQL
-- config/database.php          PDO MySQL connection settings
-- includes/meals_repository.php Shared meal query and CRUD helpers
-- database/oceanbite.sql       MySQL schema and seed data (25 meals + admin)
-- style.css / script.js        Storefront styles and interactive client logic
-- images/ & music/             Static visual and audio assets
+4. Project Structure (inside src/)
+---------------------------------
+- index.php                       Main storefront page (OceanBite Virtual Kitchen)
+- admin.php                       Administrator menu management console
+- api/meals.php                   JSON endpoint returning menu items from MySQL
+- config/database.php             PDO MySQL connection settings
+- includes/meals_repository.php   Shared meal query and CRUD helpers
+- database/oceanbite.sql          MySQL schema and seed data (25 meals + admin)
+- assets/css/                     Storefront and admin stylesheets
+- assets/js/                      Interactive client logic (script.js)
+- assets/images/ & assets/music/  Static visual and audio assets
