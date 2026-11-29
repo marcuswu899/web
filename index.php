@@ -1,3 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/meals_repository.php';
+
+$menuItems = [];
+$dbLoadError = false;
+
+try {
+    $pdo = getDbConnection();
+    $menuItems = fetchFrontendMeals($pdo);
+} catch (Throwable $e) {
+    $dbLoadError = true;
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -86,6 +103,12 @@
           <button type="button" class="filter-btn" data-category="drinks-snacks">Drinks & Snacks</button>
         </div>
       </div>
+
+      <?php if ($dbLoadError): ?>
+        <p class="w3-panel w3-pale-red w3-border w3-round-large w3-padding" role="alert">
+          Unable to load the menu from MySQL right now. Please check your database configuration.
+        </p>
+      <?php endif; ?>
 
       <!-- Food Grid (Max 6 per page) -->
       <div id="foodGrid" class="food-grid"></div>
@@ -251,6 +274,8 @@
       </div>
       <div class="footer-credit">
         Powered by <a href="https://www.w3schools.com/w3css/default.asp" target="_blank" rel="noopener noreferrer">w3.css</a>
+        <span class="footer-separator" aria-hidden="true">&middot;</span>
+        <a href="admin.php" class="footer-admin-link">Admin</a>
       </div>
     </footer>
 
@@ -350,7 +375,7 @@
       <p>Spin the wheel and let fate choose.</p>
       <div class="wheel-pointer" aria-hidden="true"></div>
       <div class="wheel-frame">
-        <svg id="foodWheel" viewBox="0 0 500 500" role="img" aria-label="Wheel with all ten menu items"></svg>
+        <svg id="foodWheel" viewBox="0 0 500 500" role="img" aria-label="Wheel with all menu items"></svg>
       </div>
       <button id="spinWheelBtn" type="button" class="spin-wheel-btn" data-action="wheel-spin">SPIN</button>
       <p id="wheelResult" class="wheel-result" aria-live="polite"></p>
@@ -370,9 +395,10 @@
     <span class="cart-toast-progress" aria-hidden="true"></span>
   </div>
 
+  <script>
+    window.OCEANBITE_MENU_ITEMS = <?= json_encode($menuItems, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+  </script>
   <script src="script.js"></script>
 
 </body>
 </html>
-
-

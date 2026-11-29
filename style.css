@@ -2237,3 +2237,19 @@ body, h1, h2, h3, h4, h5, h6 {
 .footer-credit a:hover {
   color: #ffffff;
 }
+
+.footer-separator {
+  margin: 0 8px;
+  color: #6b7d89;
+}
+
+.footer-credit a.footer-admin-link {
+  color: #8c9ba5;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.footer-credit a.footer-admin-link:hover {
+  color: var(--sand-gold);
+  text-decoration: underline;
+}

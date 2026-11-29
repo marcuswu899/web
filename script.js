@@ -1,99 +1,33 @@
-// 10 Menu Items per 設計.md
-    const MENU_ITEMS = [
-      {
-        id: "squid-ink-pasta",
-        name: "Squid Ink Pasta",
-        category: "staples",
-        categoryLabel: "Staples",
-        price: 170,
-        icon: "fa-cutlery",
-        desc: "Rich authentic squid ink linguine tossed with calamari rings, garlic butter, sea salt, and extra virgin olive oil."
-      },
-      {
-        id: "clam-pasta",
-        name: "Clam Pasta",
-        category: "staples",
-        categoryLabel: "Staples",
-        price: 150,
-        icon: "fa-cutlery",
-        desc: "Fresh ocean clams simmered in white wine garlic broth over al dente spaghetti, finished with garden parsley."
-      },
-      {
-        id: "shrimp-pasta",
-        name: "Shrimp Pasta",
-        category: "staples",
-        categoryLabel: "Staples",
-        price: 160,
-        icon: "fa-cutlery",
-        desc: "Tender ocean shrimp pan-seared with cherry tomatoes and tossed in a creamy sun-dried tomato pesto pasta."
-      },
-      {
-        id: "salmon-risotto",
-        name: "Salmon Risotto",
-        category: "staples",
-        categoryLabel: "Staples",
-        price: 180,
-        icon: "fa-spoon",
-        desc: "Slow-cooked Italian arborio rice infused with savory herb broth and topped with a golden seared salmon fillet."
-      },
-      {
-        id: "octopus-risotto",
-        name: "Octopus Risotto",
-        category: "staples",
-        categoryLabel: "Staples",
-        price: 180,
-        icon: "fa-spoon",
-        desc: "Tender braised octopus tentacles folded into a creamy saffron risotto with parmesan and lemon zest."
-      },
-      {
-        id: "clam-risotto",
-        name: "Clam Risotto",
-        category: "staples",
-        categoryLabel: "Staples",
-        price: 145,
-        icon: "fa-spoon",
-        desc: "Velvety clam broth risotto cooked to perfection with sweet baby clams, melted butter, and fresh herbs."
-      },
-      {
-        id: "lobster-salad",
-        name: "Lobster Salad",
-        category: "drinks-snacks",
-        categoryLabel: "Drinks & Snacks",
-        price: 130,
-        icon: "fa-leaf",
-        desc: "Chunky succulent lobster meat tossed with crisp garden greens, creamy avocado slices, and honey citrus vinaigrette."
-      },
-      {
-        id: "crab-stick-salad",
-        name: "Crab Stick Salad",
-        category: "drinks-snacks",
-        categoryLabel: "Drinks & Snacks",
-        price: 80,
-        icon: "fa-leaf",
-        desc: "Shredded snow crab sticks paired with julienned cucumbers, sweet corn kernels, and fragrant roasted sesame dressing."
-      },
-      {
-        id: "seafood-chowder",
-        name: "Seafood Chowder",
-        category: "drinks-snacks",
-        categoryLabel: "Drinks & Snacks",
-        price: 75,
-        icon: "fa-coffee",
-        desc: "Hearty traditional Atlantic chowder loaded with tender clams, white fish fillets, diced potatoes, and cream."
-      },
-      {
-        id: "honey-lemon-water",
-        name: "Honey lemon water",
-        category: "drinks-snacks",
-        categoryLabel: "Drinks & Snacks",
-        price: 40,
-        icon: "fa-glass",
-        desc: "Cold freshly squeezed organic lemon juice lightly sweetened with wildflower honey and garnished with mint leaves."
-      }
-    ];
+    const DEFAULT_MEAL_IMAGE = "images/meals/Clam Pasta.jpg";
+    let MENU_ITEMS = Array.isArray(window.OCEANBITE_MENU_ITEMS) ? window.OCEANBITE_MENU_ITEMS : [];
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function formatPrice(price) {
-      return `NT$${price.toLocaleString("zh-TW")}`;
+      return `NT$${Number(price).toLocaleString("zh-TW")}`;
+    }
+
+    async function loadMenuItemsFallback() {
+      if (MENU_ITEMS.length > 0) return;
+      try {
+        const res = await fetch("api/meals.php", { headers: { Accept: "application/json" } });
+        if (!res.ok) return;
+        const payload = await res.json();
+        if (Array.isArray(payload.meals)) {
+          MENU_ITEMS = payload.meals;
+          renderMenu();
+          updateCartUI();
+        }
+      } catch (_) {
+        // Storefront renders existing server-provided state if fallback fetch fails
+      }
     }
 
     // State Variables
@@ -134,6 +68,7 @@
       syncMusicToggle();
       renderMenu();
       updateCartUI();
+      loadMenuItemsFallback();
     });
 
     function initCrabSpawning() {
@@ -400,22 +335,43 @@
 
     function renderFoodWheel() {
       const svg = document.getElementById("foodWheel");
+      const spinBtn = document.getElementById("spinWheelBtn");
+      if (!MENU_ITEMS.length) {
+        svg.innerHTML = '<circle cx="250" cy="250" r="242" fill="#073b4c" stroke="#fff" stroke-width="2"/><text x="250" y="250" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="18" font-weight="700">No menu items</text>';
+        if (spinBtn) spinBtn.disabled = true;
+        return;
+      }
+      if (spinBtn) spinBtn.disabled = false;
+
       const colors = ["#073b4c", "#118ab2", "#06a77d", "#f4a261", "#e76f51", "#264653", "#2a9d8f", "#e9c46a", "#457b9d", "#9b5de5"];
       const cx = 250, cy = 250, radius = 242;
       const slice = 360 / MENU_ITEMS.length;
       const polar = (angle, r) => ({ x: cx + r * Math.cos((angle - 90) * Math.PI / 180), y: cy + r * Math.sin((angle - 90) * Math.PI / 180) });
+      const useRadialLayout = MENU_ITEMS.length > 12;
+      const radialFontSize = Math.max(7.5, Math.min(11, Math.floor(235 / MENU_ITEMS.length)));
+
       svg.innerHTML = MENU_ITEMS.map((item, i) => {
         const start = i * slice, end = start + slice;
         const p1 = polar(start, radius), p2 = polar(end, radius), mid = start + slice / 2;
+        const safeName = escapeHtml(item.name);
+
+        if (useRadialLayout) {
+          const label = polar(mid, 146);
+          const textAngle = mid > 180 ? mid + 90 : mid - 90;
+          const shortName = item.name.length > 21 ? `${item.name.slice(0, 19)}…` : item.name;
+          return `<path d="M ${cx} ${cy} L ${p1.x} ${p1.y} A ${radius} ${radius} 0 0 1 ${p2.x} ${p2.y} Z" fill="${colors[i % colors.length]}" stroke="#fff" stroke-width="1.5"/><text x="${label.x}" y="${label.y}" transform="rotate(${textAngle} ${label.x} ${label.y})" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="${radialFontSize}" font-weight="700">${escapeHtml(shortName)}</text>`;
+        }
+
         const label = polar(mid, 158);
         const words = item.name.split(" ");
-        const firstLine = words.slice(0, Math.ceil(words.length / 2)).join(" ");
-        const secondLine = words.slice(Math.ceil(words.length / 2)).join(" ");
+        const firstLine = escapeHtml(words.slice(0, Math.ceil(words.length / 2)).join(" "));
+        const secondLine = escapeHtml(words.slice(Math.ceil(words.length / 2)).join(" "));
         const text = secondLine
           ? `<text x="${label.x}" y="${label.y - 8}" transform="rotate(${mid} ${label.x} ${label.y})" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="13" font-weight="700"><tspan x="${label.x}" dy="0">${firstLine}</tspan><tspan x="${label.x}" dy="15">${secondLine}</tspan></text>`
           : `<text x="${label.x}" y="${label.y}" transform="rotate(${mid} ${label.x} ${label.y})" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="13" font-weight="700">${firstLine}</text>`;
-        return `<path d="M ${cx} ${cy} L ${p1.x} ${p1.y} A ${radius} ${radius} 0 0 1 ${p2.x} ${p2.y} Z" fill="${colors[i % colors.length]}" stroke="#fff" stroke-width="2"/>${text}`;
+        return `<path d="M ${cx} ${cy} L ${p1.x} ${p1.y} A ${radius} ${radius} 0 0 1 ${p2.x} ${p2.y} Z" fill="${colors[i % colors.length]}" stroke="#fff" stroke-width="2" aria-label="${safeName}"/>${text}`;
       }).join("") + '<circle cx="250" cy="250" r="20" fill="#fff" stroke="#102a3a" stroke-width="4"/>';
+      svg.style.transition = "none";
       svg.style.transform = "rotate(0deg)";
     }
 
@@ -439,7 +395,7 @@
     }
 
     function spinFoodWheel() {
-      if (wheelSpinning) return;
+      if (wheelSpinning || !MENU_ITEMS.length) return;
       wheelSpinning = true;
       const btn = document.getElementById("spinWheelBtn");
       const wheel = document.getElementById("foodWheel");
@@ -566,26 +522,36 @@
       const displayItems = items.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
       // Render Cards
-      foodGrid.innerHTML = displayItems.map(item => `
-        <article class="food-card${animateIn ? " filter-fade-in" : ""}" data-item-id="${item.id}">
+      if (displayItems.length === 0) {
+        foodGrid.innerHTML = `<div class="summary-empty-state" style="grid-column: 1 / -1;">No dishes available in this category yet.</div>`;
+      } else {
+        foodGrid.innerHTML = displayItems.map(item => {
+          const safeId = escapeHtml(item.id);
+          const safeName = escapeHtml(item.name);
+          const safeDesc = escapeHtml(item.desc);
+          const safeImage = escapeHtml(item.image || DEFAULT_MEAL_IMAGE);
+          return `
+        <article class="food-card${animateIn ? " filter-fade-in" : ""}" data-item-id="${safeId}">
           <div class="food-img-container">
-            <img class="food-image" src="images/meals/${item.name}.jpg" alt="${item.name}" loading="lazy" decoding="async">
+            <img class="food-image" src="${safeImage}" alt="${safeName}" loading="lazy" decoding="async">
           </div>
           <div class="food-card-body">
             <div class="food-header">
-              <h3 class="food-title">${item.name}</h3>
+              <h3 class="food-title">${safeName}</h3>
               <span class="food-price">${formatPrice(item.price)}</span>
             </div>
-            <p class="food-desc">${item.desc}</p>
+            <p class="food-desc">${safeDesc}</p>
             <div class="food-action">
               <span class="view-detail-hint"><i class="fa fa-info-circle"></i> Click to customize</span>
-              <button type="button" class="quick-add-btn" data-item-id="${item.id}" title="Quick Add">
+              <button type="button" class="quick-add-btn" data-item-id="${safeId}" title="Quick Add">
                 <i class="fa fa-plus"></i>
               </button>
             </div>
           </div>
         </article>
-      `).join("");
+      `;
+        }).join("");
+      }
 
       // Render Pagination Buttons
       if (totalPages <= 1) {
@@ -625,7 +591,7 @@
       document.getElementById("modalCategory").textContent = item.categoryLabel;
       document.getElementById("modalDesc").textContent = item.desc;
       const modalImage = document.getElementById("modalImage");
-      modalImage.src = `images/meals/${item.name}.jpg`;
+      modalImage.src = item.image || DEFAULT_MEAL_IMAGE;
       modalImage.alt = item.name;
       document.getElementById("modalQtyDisplay").textContent = activeModalQty;
 
@@ -729,16 +695,19 @@
           totalCount += qty;
           totalAmount += subtotal;
 
+          const safeId = escapeHtml(id);
+          const safeName = escapeHtml(item.name);
+
           itemsHtml += `
             <div class="cart-item">
               <div class="cart-item-info">
-                <h4 class="cart-item-title">${item.name}</h4>
+                <h4 class="cart-item-title">${safeName}</h4>
                 <span class="cart-item-price">${formatPrice(item.price)} &times; ${qty} = ${formatPrice(subtotal)}</span>
               </div>
               <div class="cart-item-controls">
-                <button type="button" class="cart-qty-btn" data-item-id="${id}" data-delta="-1">&minus;</button>
+                <button type="button" class="cart-qty-btn" data-item-id="${safeId}" data-delta="-1">&minus;</button>
                 <span class="cart-qty-num">${qty}</span>
-                <button type="button" class="cart-qty-btn" data-item-id="${id}" data-delta="1">&plus;</button>
+                <button type="button" class="cart-qty-btn" data-item-id="${safeId}" data-delta="1">&plus;</button>
               </div>
             </div>
           `;
@@ -746,7 +715,7 @@
           summaryHtml += `
             <div class="summary-item-row">
               <div>
-                <b>${item.name}</b> <span class="summary-item-qty">&times; ${qty}</span>
+                <b>${safeName}</b> <span class="summary-item-qty">&times; ${qty}</span>
               </div>
               <span>${formatPrice(subtotal)}</span>
             </div>
@@ -796,10 +765,10 @@
       const orderNumber = "OB-" + Math.floor(100000 + Math.random() * 900000);
 
       document.getElementById("successOrderDetails").innerHTML = `
-        <div><b>Order Number:</b> ${orderNumber}</div>
-        <div><b>Customer:</b> ${studentName} (${studentPhone})</div>
-        <div><b>Campus Delivery To:</b> ${dormBuilding}, Room ${roomNumber}</div>
-        <div><b>Payment:</b> ${paymentMethod} (${grandTotal})</div>
+        <div><b>Order Number:</b> ${escapeHtml(orderNumber)}</div>
+        <div><b>Customer:</b> ${escapeHtml(studentName)} (${escapeHtml(studentPhone)})</div>
+        <div><b>Campus Delivery To:</b> ${escapeHtml(dormBuilding)}, Room ${escapeHtml(roomNumber)}</div>
+        <div><b>Payment:</b> ${escapeHtml(paymentMethod)} (${escapeHtml(grandTotal)})</div>
         <div><b>Estimated Delivery Time:</b> 20 - 30 mins</div>
       `;
 
