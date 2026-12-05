@@ -85,9 +85,6 @@ try {
         <a href="#slotMachine" data-action="slot-nav" data-depth-section="slotMachine" class="w3-bar-item w3-button nav-link sidebar-food-prompt">
           <i class="fa fa-question-circle fa-fw w3-margin-right" aria-hidden="true"></i>DON'T KNOW WHAT TO EAT?
         </a>
-        <a href="checkout.php" data-action="menu-close" class="w3-bar-item w3-button nav-link">
-          <i class="fa fa-credit-card fa-fw w3-margin-right"></i>CHECKOUT
-        </a>
         <a href="#contact" data-action="menu-close" data-depth-section="contact" class="w3-bar-item w3-button nav-link">
           <i class="fa fa-phone fa-fw w3-margin-right"></i>CONTACT
         </a>
