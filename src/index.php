@@ -38,7 +38,7 @@ try {
   <nav class="w3-sidebar w3-collapse w3-white" id="mySidebar">
     <button data-action="menu-close" class="w3-button w3-hide-large w3-right w3-large sidebar-close-btn" aria-label="Close menu">&times;</button>
     <div class="sidebar-brand">
-      <img src="assets/images/whale-sidebar.png" alt="" aria-hidden="true">
+      <img src="assets/images/icons/whale-sidebar.png" alt="" aria-hidden="true">
       <h1>OCEANBITE</h1>
       <p>Campus Virtual Kitchen</p>
     </div>
@@ -50,7 +50,7 @@ try {
         <i class="fa fa-cutlery fa-fw w3-margin-right"></i>MENU
       </a>
       <a href="#topSellingTitle" data-action="top-selling-nav" class="w3-bar-item w3-button nav-link">
-        <img class="sidebar-nav-icon" src="assets/images/top-selling.png" alt="" aria-hidden="true">TOP-SELLING
+        <img class="sidebar-nav-icon" src="assets/images/icons/top-selling.png" alt="" aria-hidden="true">TOP-SELLING
       </a>
       <a href="#checkoutHeader" data-action="menu-close" class="w3-bar-item w3-button nav-link">
         <i class="fa fa-credit-card fa-fw w3-margin-right"></i>CHECKOUT
@@ -88,8 +88,8 @@ try {
         <span class="crab-speech-bubble" aria-live="polite">
           <span class="crab-speech-text"></span><span class="crab-speech-cursor" aria-hidden="true">|</span>
         </span>
-        <img class="crab-friend-plate" src="assets/images/my-friend.png" alt="" aria-hidden="true">
-        <img class="crab-body" src="assets/images/crab.png" alt="">
+        <img class="crab-friend-plate" src="assets/images/decoration/my-friend.png" alt="" aria-hidden="true">
+        <img class="crab-body" src="assets/images/decoration/crab.png" alt="">
       </button>
     </section>
 
@@ -156,7 +156,7 @@ try {
         </div>
 
         <div class="checkout-sea-life" aria-hidden="true">
-          <img src="assets/images/checkout-octopus.svg" alt="" />
+          <img src="assets/images/decoration/checkout-octopus.svg" alt="" />
         </div>
 
         <div class="checkout-grid">
@@ -264,7 +264,7 @@ try {
           </div>
           <button type="button" class="delivery-submarine" aria-label="Boost submarine">
             <span class="submarine-wake" aria-hidden="true"></span>
-            <img src="assets/images/checkout-submarine.png" alt="">
+            <img src="assets/images/decoration/checkout-submarine.png" alt="">
           </button>
         </div>
       </div>
@@ -273,7 +273,7 @@ try {
     <!-- 5. Footer Section -->
     <footer id="contact" class="site-footer">
       <div class="footer-contact">
-        <img src="assets/images/contact.png" alt="Contact Us" class="footer-contact-img">
+        <img src="assets/images/icons/contact.png" alt="Contact Us" class="footer-contact-img">
         <span>0966092556</span>
       </div>
       <div class="footer-credit">
@@ -387,7 +387,7 @@ try {
   </div>
 
   <div id="volleyballCursor" class="volleyball-cursor" aria-hidden="true">
-    <img src="assets/images/fish-cursor.png" alt="" draggable="false" />
+    <img src="assets/images/icons/fish-cursor.png" alt="" draggable="false" />
   </div>
 
   <div id="cartToast" class="cart-toast" role="status" aria-live="polite" aria-atomic="true">

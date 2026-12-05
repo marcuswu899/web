@@ -290,7 +290,7 @@ if ($isLoggedIn && $pdo instanceof PDO) {
   <header class="admin-header">
     <div class="admin-header-inner">
       <div class="admin-brand">
-        <img src="assets/images/whale-sidebar.png" alt="">
+        <img src="assets/images/icons/whale-sidebar.png" alt="">
         <div>
           <h1>OCEANBITE ADMIN</h1>
           <span>Menu Management Console</span>

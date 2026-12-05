@@ -131,7 +131,7 @@ function initCrabSpawning() {
     newCrab.setAttribute("aria-label", "Create another crab");
     const crabBody = document.createElement("img");
     crabBody.className = "crab-body";
-    crabBody.src = "assets/images/crab.png";
+    crabBody.src = "assets/images/decoration/crab.png";
     crabBody.alt = "";
     newCrab.appendChild(crabBody);
     newCrab.style.left = `${crab.offsetLeft}px`;
