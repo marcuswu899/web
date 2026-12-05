@@ -58,7 +58,7 @@ try {
       <a href="#contact" data-action="menu-close" class="w3-bar-item w3-button nav-link">
         <i class="fa fa-phone fa-fw w3-margin-right"></i>CONTACT
       </a>
-      <a href="#menu" data-action="wheel-open" class="w3-bar-item w3-button nav-link sidebar-food-prompt">
+      <a href="#slotMachine" data-action="slot-nav" class="w3-bar-item w3-button nav-link sidebar-food-prompt">
         <i class="fa fa-question-circle fa-fw w3-margin-right" aria-hidden="true"></i>DON'T KNOW WHAT TO EAT?
       </a>
       <button id="musicToggleBtn" type="button" data-action="music-toggle" class="w3-bar-item w3-button nav-link">
@@ -147,7 +147,42 @@ try {
       </div>
     </section>
 
-    <!-- 3. Deep-Sea Slot Section (populated in next milestone) -->
+    <!-- 3. Deep-Sea Lucky Slot Machine Section -->
+    <section id="slotMachine" class="slot-section" aria-labelledby="slotTitle">
+      <div class="slot-container">
+        <div class="slot-header">
+          <span class="slot-depth-tag"><i class="fa fa-compass" aria-hidden="true"></i> 1000m Deep-Sea Lucky Slot</span>
+          <h2 id="slotTitle" class="slot-title">Don't Know What to Eat?</h2>
+          <p class="slot-subtitle">Pick a category, pull the reel, and we'll drop the winning dish straight into your cart!</p>
+        </div>
+
+        <div class="slot-scope-bar" role="group" aria-label="Slot machine category filter">
+          <button type="button" class="slot-scope-btn active" data-action="slot-scope" data-slot-category="all">All Meals</button>
+          <button type="button" class="slot-scope-btn" data-action="slot-scope" data-slot-category="staples">Staples</button>
+          <button type="button" class="slot-scope-btn" data-action="slot-scope" data-slot-category="drinks-snacks">Drinks &amp; Snacks</button>
+        </div>
+
+        <div class="slot-machine-shell">
+          <div class="slot-pointer slot-pointer-top" aria-hidden="true"></div>
+          <div class="slot-pointer slot-pointer-bottom" aria-hidden="true"></div>
+          <div class="slot-center-window" aria-hidden="true"></div>
+
+          <div id="slotViewport" class="slot-viewport" role="region" aria-label="Horizontal meal slot reel">
+            <div id="slotTrack" class="slot-track"></div>
+          </div>
+        </div>
+
+        <div class="slot-controls">
+          <button id="slotSpinBtn" type="button" class="slot-spin-btn" data-action="slot-spin">
+            <i class="fa fa-random" aria-hidden="true"></i> SPIN &amp; ADD TO CART
+          </button>
+        </div>
+
+        <div id="slotResultBanner" class="slot-result-banner" aria-live="polite">
+          <p class="slot-result-idle">Hit <strong>SPIN &amp; ADD TO CART</strong> to let the deep sea choose your next dorm meal.</p>
+        </div>
+      </div>
+    </section>
 
     <!-- 5. Footer Section -->
     <footer id="contact" class="site-footer">
@@ -229,22 +264,6 @@ try {
       </button>
     </div>
   </aside>
-
-  <!-- Food picker wheel -->
-  <div id="foodWheelOverlay" class="modal-overlay wheel-overlay" data-action="wheel-overlay" aria-hidden="true">
-    <div id="wheelWaterSplash" class="wheel-water-splash" aria-hidden="true"></div>
-    <section class="wheel-modal" role="dialog" aria-modal="true" aria-labelledby="wheelTitle">
-      <button class="modal-close-btn" data-action="wheel-close" aria-label="Close food wheel">&times;</button>
-      <h2 id="wheelTitle">What should you eat?</h2>
-      <p>Spin the wheel and let fate choose.</p>
-      <div class="wheel-pointer" aria-hidden="true"></div>
-      <div class="wheel-frame">
-        <svg id="foodWheel" viewBox="0 0 500 500" role="img" aria-label="Wheel with all menu items"></svg>
-      </div>
-      <button id="spinWheelBtn" type="button" class="spin-wheel-btn" data-action="wheel-spin">SPIN</button>
-      <p id="wheelResult" class="wheel-result" aria-live="polite"></p>
-    </section>
-  </div>
 
   <div id="cartToast" class="cart-toast" role="status" aria-live="polite" aria-atomic="true">
     <span class="cart-toast-icon"><i class="fa fa-check" aria-hidden="true"></i></span>

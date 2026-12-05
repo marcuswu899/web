@@ -24,6 +24,7 @@ async function loadMenuItemsFallback() {
       MENU_ITEMS = payload.meals;
       renderMenu();
       updateCartUI();
+      initSlotMachine();
     }
   } catch (_) {
     // Storefront renders existing server-provided state if fallback fetch fails
@@ -66,9 +67,10 @@ const ITEMS_PER_PAGE = 6;
 let cart = loadCartFromStorage(); // { itemId: quantity }
 let activeModalItem = null;
 let activeModalQty = 1;
-let wheelSpinning = false;
-let wheelSpinCount = 0;
-let wheelRotation = 0;
+let slotSpinning = false;
+let slotCategory = "all";
+let lastSlotWinner = null;
+let slotSpinFallbackTimer = null;
 let lastCursorPoint = null;
 let cursorTrailTick = 0;
 
@@ -98,6 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
   syncMusicToggle();
   renderMenu();
   updateCartUI();
+  initSlotMachine();
   loadMenuItemsFallback();
 });
 
@@ -237,11 +240,18 @@ document.addEventListener("click", event => {
       case "modal-add": addCurrentModalToCart(); break;
       case "cart-toggle": toggleCartDrawer(); break;
       case "cart-checkout": proceedToCheckoutFromCart(); break;
-      case "wheel-open": event.preventDefault(); openFoodWheel(); break;
+      case "slot-nav":
+        event.preventDefault();
+        w3_close();
+        document.getElementById("slotMachine")?.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+          block: "start"
+        });
+        break;
+      case "slot-scope": setSlotCategory(target.dataset.slotCategory || "all"); break;
+      case "slot-spin": spinSlotMachine(); break;
+      case "slot-undo": undoLastSlotWin(); break;
       case "music-toggle": toggleBackgroundMusic(); break;
-      case "wheel-close": closeFoodWheel(); break;
-      case "wheel-overlay": if (event.target.id === "foodWheelOverlay") closeFoodWheel(); break;
-      case "wheel-spin": spinFoodWheel(); break;
     }
   }
 });
@@ -337,66 +347,181 @@ function toggleBackgroundMusic() {
   syncMusicToggle();
 }
 
-function openFoodWheel() {
-  renderFoodWheel();
-  wheelSpinCount = 0;
-  wheelRotation = 0;
-  const wheelOverlay = document.getElementById("foodWheelOverlay");
-  wheelOverlay.classList.add("open");
-  wheelOverlay.setAttribute("aria-hidden", "false");
-  document.getElementById("wheelResult").textContent = "";
+function getSlotPool() {
+  if (slotCategory === "all") return MENU_ITEMS;
+  return MENU_ITEMS.filter(item => item.category === slotCategory);
 }
 
-function closeFoodWheel() {
-  if (wheelSpinning) return;
-  const wheelOverlay = document.getElementById("foodWheelOverlay");
-  wheelOverlay.classList.remove("open");
-  wheelOverlay.setAttribute("aria-hidden", "true");
+function buildSlotCardMarkup(item) {
+  const safeName = escapeHtml(item.name);
+  const safeImage = escapeHtml(item.image || DEFAULT_MEAL_IMAGE);
+  const safeCat = escapeHtml(item.categoryLabel || "Menu");
+  return `
+    <div class="slot-card" data-slot-item-id="${escapeHtml(item.id)}">
+      <img class="slot-card-img" src="${safeImage}" alt="${safeName}" loading="lazy" decoding="async">
+      <div class="slot-card-body">
+        <h4 class="slot-card-name">${safeName}</h4>
+        <div class="slot-card-meta">
+          <span class="slot-card-price">${formatPrice(item.price)}</span>
+          <span class="slot-card-cat">${safeCat}</span>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
-function renderFoodWheel() {
-  const svg = document.getElementById("foodWheel");
-  const spinBtn = document.getElementById("spinWheelBtn");
-  if (!MENU_ITEMS.length) {
-    svg.innerHTML = '<circle cx="250" cy="250" r="242" fill="#073b4c" stroke="#fff" stroke-width="2"/><text x="250" y="250" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="18" font-weight="700">No menu items</text>';
+function renderSlotIdleReel() {
+  const track = document.getElementById("slotTrack");
+  const viewport = document.getElementById("slotViewport");
+  const spinBtn = document.getElementById("slotSpinBtn");
+  if (!track || !viewport) return;
+
+  const pool = getSlotPool();
+  if (!pool.length) {
+    track.innerHTML = `<div class="summary-empty-state" style="width:100%;color:#bfeff8;">No meals available in this category.</div>`;
+    track.style.transition = "none";
+    track.style.transform = "translate3d(0, 0, 0)";
     if (spinBtn) spinBtn.disabled = true;
     return;
   }
+
   if (spinBtn) spinBtn.disabled = false;
+  const previewItems = [];
+  while (previewItems.length < Math.max(12, pool.length)) {
+    previewItems.push(...pool);
+  }
+  track.innerHTML = previewItems.slice(0, 18).map(buildSlotCardMarkup).join("");
+  track.style.transition = "none";
 
-  const colors = ["#073b4c", "#118ab2", "#06a77d", "#f4a261", "#e76f51", "#264653", "#2a9d8f", "#e9c46a", "#457b9d", "#9b5de5"];
-  const cx = 250, cy = 250, radius = 242;
-  const slice = 360 / MENU_ITEMS.length;
-  const polar = (angle, r) => ({ x: cx + r * Math.cos((angle - 90) * Math.PI / 180), y: cy + r * Math.sin((angle - 90) * Math.PI / 180) });
-  const useRadialLayout = MENU_ITEMS.length > 12;
-  const radialFontSize = Math.max(7.5, Math.min(11, Math.floor(235 / MENU_ITEMS.length)));
-
-  svg.innerHTML = MENU_ITEMS.map((item, i) => {
-    const start = i * slice, end = start + slice;
-    const p1 = polar(start, radius), p2 = polar(end, radius), mid = start + slice / 2;
-    const safeName = escapeHtml(item.name);
-
-    if (useRadialLayout) {
-      const label = polar(mid, 146);
-      const textAngle = mid > 180 ? mid + 90 : mid - 90;
-      const shortName = item.name.length > 21 ? `${item.name.slice(0, 19)}…` : item.name;
-      return `<path d="M ${cx} ${cy} L ${p1.x} ${p1.y} A ${radius} ${radius} 0 0 1 ${p2.x} ${p2.y} Z" fill="${colors[i % colors.length]}" stroke="#fff" stroke-width="1.5"/><text x="${label.x}" y="${label.y}" transform="rotate(${textAngle} ${label.x} ${label.y})" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="${radialFontSize}" font-weight="700">${escapeHtml(shortName)}</text>`;
-    }
-
-    const label = polar(mid, 158);
-    const words = item.name.split(" ");
-    const firstLine = escapeHtml(words.slice(0, Math.ceil(words.length / 2)).join(" "));
-    const secondLine = escapeHtml(words.slice(Math.ceil(words.length / 2)).join(" "));
-    const text = secondLine
-      ? `<text x="${label.x}" y="${label.y - 8}" transform="rotate(${mid} ${label.x} ${label.y})" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="13" font-weight="700"><tspan x="${label.x}" dy="0">${firstLine}</tspan><tspan x="${label.x}" dy="15">${secondLine}</tspan></text>`
-      : `<text x="${label.x}" y="${label.y}" transform="rotate(${mid} ${label.x} ${label.y})" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="13" font-weight="700">${firstLine}</text>`;
-    return `<path d="M ${cx} ${cy} L ${p1.x} ${p1.y} A ${radius} ${radius} 0 0 1 ${p2.x} ${p2.y} Z" fill="${colors[i % colors.length]}" stroke="#fff" stroke-width="2" aria-label="${safeName}"/>${text}`;
-  }).join("") + '<circle cx="250" cy="250" r="20" fill="#fff" stroke="#102a3a" stroke-width="4"/>';
-  svg.style.transition = "none";
-  svg.style.transform = "rotate(0deg)";
+  const firstCard = track.children[0];
+  if (firstCard) {
+    const gap = parseFloat(getComputedStyle(track).gap) || 14;
+    const step = firstCard.offsetWidth + gap;
+    const centerIdx = 2;
+    const initialX = -(centerIdx * step + firstCard.offsetWidth / 2 - viewport.clientWidth / 2);
+    track.style.transform = `translate3d(${initialX}px, 0, 0)`;
+  }
 }
 
-// Auto-hide sidebar on Hero, show & fix on Menu/Checkout
+function initSlotMachine() {
+  renderSlotIdleReel();
+}
+
+function setSlotCategory(category) {
+  if (slotSpinning) return;
+  slotCategory = category;
+  document.querySelectorAll(".slot-scope-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.slotCategory === category);
+  });
+  renderSlotIdleReel();
+}
+
+function spinSlotMachine() {
+  if (slotSpinning) return;
+  const pool = getSlotPool();
+  const track = document.getElementById("slotTrack");
+  const viewport = document.getElementById("slotViewport");
+  const spinBtn = document.getElementById("slotSpinBtn");
+  const resultBanner = document.getElementById("slotResultBanner");
+  if (!pool.length || !track || !viewport) return;
+
+  slotSpinning = true;
+  lastSlotWinner = null;
+  if (spinBtn) spinBtn.disabled = true;
+  if (resultBanner) {
+    resultBanner.innerHTML = `<p class="slot-result-idle"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Diving into the menu...</p>`;
+  }
+
+  const TARGET_INDEX = 44;
+  const TOTAL_CARDS = 58;
+  const winner = pool[Math.floor(Math.random() * pool.length)];
+
+  const reel = [];
+  for (let i = 0; i < TOTAL_CARDS; i++) {
+    if (i === TARGET_INDEX) {
+      reel.push(winner);
+    } else {
+      reel.push(pool[Math.floor(Math.random() * pool.length)]);
+    }
+  }
+
+  track.innerHTML = reel.map(buildSlotCardMarkup).join("");
+  track.style.transition = "none";
+  track.style.transform = "translate3d(0, 0, 0)";
+  void track.offsetWidth;
+
+  const firstCard = track.children[0];
+  const cardWidth = firstCard ? firstCard.offsetWidth : 180;
+  const gap = parseFloat(getComputedStyle(track).gap) || 14;
+  const step = cardWidth + gap;
+  const targetTranslateX = -(TARGET_INDEX * step + cardWidth / 2 - viewport.clientWidth / 2);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let finished = false;
+  const finishSpin = () => {
+    if (finished) return;
+    finished = true;
+    window.clearTimeout(slotSpinFallbackTimer);
+
+    const winnerCard = track.children[TARGET_INDEX];
+    if (winnerCard) winnerCard.classList.add("is-winner");
+
+    lastSlotWinner = winner;
+    addToCart(winner.id, 1);
+
+    if (resultBanner) {
+      const safeName = escapeHtml(winner.name);
+      const safeImage = escapeHtml(winner.image || DEFAULT_MEAL_IMAGE);
+      resultBanner.innerHTML = `
+        <div class="slot-result-win">
+          <div class="slot-result-win-info">
+            <img class="slot-result-thumb" src="${safeImage}" alt="${safeName}">
+            <div>
+              <div class="slot-result-heading">${safeName} (${formatPrice(winner.price)})</div>
+              <div class="slot-result-sub">Automatically added to your cart!</div>
+            </div>
+          </div>
+          <div class="slot-result-actions">
+            <button type="button" class="slot-action-btn slot-action-cart" data-action="cart-toggle">
+              <i class="fa fa-shopping-cart" aria-hidden="true"></i> View Cart
+            </button>
+            <button type="button" class="slot-action-btn slot-action-undo" data-action="slot-undo">
+              <i class="fa fa-undo" aria-hidden="true"></i> Remove
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    slotSpinning = false;
+    if (spinBtn) spinBtn.disabled = false;
+  };
+
+  if (reducedMotion) {
+    track.style.transform = `translate3d(${targetTranslateX}px, 0, 0)`;
+    finishSpin();
+    return;
+  }
+
+  track.style.transition = "transform 4.1s cubic-bezier(0.08, 0.84, 0.14, 1)";
+  track.style.transform = `translate3d(${targetTranslateX}px, 0, 0)`;
+  track.addEventListener("transitionend", finishSpin, { once: true });
+  slotSpinFallbackTimer = window.setTimeout(finishSpin, 4400);
+}
+
+function undoLastSlotWin() {
+  if (!lastSlotWinner) return;
+  const removedName = lastSlotWinner.name;
+  changeCartItemQty(lastSlotWinner.id, -1);
+  lastSlotWinner = null;
+
+  const resultBanner = document.getElementById("slotResultBanner");
+  if (resultBanner) {
+    resultBanner.innerHTML = `<p class="slot-result-idle">Removed <strong>${escapeHtml(removedName)}</strong> from your cart. Ready to spin again!</p>`;
+  }
+}
+
+// Auto-hide sidebar on Hero, show & fix on Menu/Slot
 function initHeroObserver() {
   const heroSection = document.getElementById("home");
   if (!heroSection) return;
@@ -413,88 +538,6 @@ function initHeroObserver() {
     });
   }, { threshold: 0.25 });
   observer.observe(heroSection);
-}
-
-function spinFoodWheel() {
-  if (wheelSpinning || !MENU_ITEMS.length) return;
-  wheelSpinning = true;
-  const btn = document.getElementById("spinWheelBtn");
-  const wheel = document.getElementById("foodWheel");
-  const result = document.getElementById("wheelResult");
-  btn.disabled = true;
-  result.textContent = "Spinning…";
-  const chosenIndex = Math.floor(Math.random() * MENU_ITEMS.length);
-  const slice = 360 / MENU_ITEMS.length;
-  const targetSlotAngle = 360 - (chosenIndex * slice + slice / 2);
-  const currentAngle = ((wheelRotation % 360) + 360) % 360;
-  const alignmentTurn = (targetSlotAngle - currentAngle + 360) % 360;
-  const extraTurns = wheelSpinCount === 0 ? 6 : 10;
-  const targetAngle = wheelRotation + extraTurns * 360 + alignmentTurn;
-  wheelSpinCount++;
-  wheelRotation = targetAngle;
-  wheel.style.transition = "transform 4s cubic-bezier(.12,.78,.12,1)";
-  wheel.style.transform = `rotate(${targetAngle}deg)`;
-  wheel.addEventListener("transitionend", () => {
-    result.textContent = `You got: ${MENU_ITEMS[chosenIndex].name}!`;
-    launchWheelSplashEffect();
-    btn.disabled = false;
-    wheelSpinning = false;
-  }, { once: true });
-}
-
-function launchWheelSplashEffect() {
-  const layer = document.getElementById("wheelWaterSplash");
-  const wheelFrame = document.querySelector(".wheel-frame");
-  if (!wheelFrame) return;
-  const frame = wheelFrame.getBoundingClientRect();
-  layer.innerHTML = "";
-  const splashPoints = [];
-  while (splashPoints.length < 13) {
-    const position = 0.035 + Math.random() * 0.93;
-    if (splashPoints.every(existing => Math.abs(existing - position) > 0.045)) {
-      splashPoints.push(position);
-    }
-  }
-  splashPoints.forEach(position => {
-    const centerX = frame.left + frame.width * position + (Math.random() - 0.5) * 20;
-    const centerY = frame.bottom - 8 - Math.random() * 42;
-    const burstDelay = Math.random() * 220;
-    const ring = document.createElement("i");
-    ring.className = "wheel-splash-ring";
-    ring.style.left = `${centerX}px`;
-    ring.style.top = `${centerY}px`;
-    ring.style.animationDelay = `${burstDelay}ms`;
-    layer.appendChild(ring);
-
-    const foamRing = document.createElement("i");
-    foamRing.className = "wheel-splash-ring wheel-splash-ring-secondary";
-    foamRing.style.left = `${centerX + (Math.random() - 0.5) * 12}px`;
-    foamRing.style.top = `${centerY + 3}px`;
-    foamRing.style.animationDelay = `${burstDelay + 100}ms`;
-    layer.appendChild(foamRing);
-
-    const count = 10;
-    for (let i = 0; i < count; i++) {
-      const angle = -Math.PI + (Math.PI * i) / (count - 1) + (Math.random() - 0.5) * 0.16;
-      const distance = 76 + Math.random() * 124;
-      const drop = document.createElement("i");
-      drop.className = "wheel-splash-drop";
-      if (i % 5 === 0) drop.classList.add("wheel-splash-bubble");
-      drop.style.left = `${centerX}px`;
-      drop.style.top = `${centerY}px`;
-      drop.style.setProperty("--drop-width", `${6 + Math.random() * 8}px`);
-      drop.style.setProperty("--drop-height", `${10 + Math.random() * 13}px`);
-      drop.style.setProperty("--splash-x", `${Math.cos(angle) * distance}px`);
-      drop.style.setProperty("--splash-y", `${Math.max(18, distance * (0.35 + Math.random() * 0.22))}px`);
-      drop.style.setProperty("--splash-apex-x", `${Math.cos(angle) * distance * 0.68}px`);
-      drop.style.setProperty("--splash-apex-y", `${Math.sin(angle) * distance}px`);
-      drop.style.setProperty("--splash-y-out", `${Math.sin(angle) * distance * 1.5}px`);
-      drop.style.setProperty("--drop-rotation", `${(angle * 180 / Math.PI) + 90}deg`);
-      drop.style.animationDelay = `${burstDelay + Math.random() * 110}ms`;
-      layer.appendChild(drop);
-    }
-  });
-  window.setTimeout(() => { layer.innerHTML = ""; }, 1900);
 }
 
 // Sidebar functions (reference example.html)
