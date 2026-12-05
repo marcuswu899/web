@@ -93,6 +93,7 @@ let filterTransitionTimer;
 // Initialize Page
 document.addEventListener("DOMContentLoaded", () => {
   initHeroObserver();
+  initDepthGauge();
   initVolleyballCursor();
   initCrabSpawning();
   initCrabSpeechTypewriter();
@@ -519,6 +520,79 @@ function undoLastSlotWin() {
   if (resultBanner) {
     resultBanner.innerHTML = `<p class="slot-result-idle">Removed <strong>${escapeHtml(removedName)}</strong> from your cart. Ready to spin again!</p>`;
   }
+}
+
+// Ocean Depth Gauge Sidebar (0m Surface -> 1200m Seafloor)
+function initDepthGauge() {
+  const sidebarEl = document.getElementById("mySidebar");
+  const metersEl = document.getElementById("depthMetersValue");
+  const zoneEl = document.getElementById("depthZoneLabel");
+  if (!sidebarEl || !metersEl || !zoneEl) return;
+
+  const navLinks = Array.from(sidebarEl.querySelectorAll(".nav-link[data-depth-section]"));
+  const sections = [
+    { key: "home", el: document.getElementById("home") },
+    { key: "menu", el: document.getElementById("menu") },
+    { key: "topSelling", el: document.querySelector(".top-selling-section") },
+    { key: "slotMachine", el: document.getElementById("slotMachine") },
+    { key: "contact", el: document.getElementById("contact") }
+  ].filter(item => item.el);
+
+  let rafPending = false;
+
+  const updateGauge = () => {
+    rafPending = false;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    const depthMeters = Math.round(progress * 1200);
+
+    sidebarEl.style.setProperty("--depth-progress", progress.toFixed(4));
+    metersEl.textContent = depthMeters.toLocaleString("en-US");
+
+    let zone = "surface";
+    let zoneName = "Surface Shore";
+    if (depthMeters >= 700) {
+      zone = "abyss";
+      zoneName = "Deep Sea Abyss";
+    } else if (depthMeters >= 200) {
+      zone = "twilight";
+      zoneName = "Twilight Zone";
+    } else if (depthMeters >= 50) {
+      zone = "reef";
+      zoneName = "Coral Reef";
+    }
+
+    if (sidebarEl.dataset.depthZone !== zone) {
+      sidebarEl.dataset.depthZone = zone;
+      zoneEl.textContent = zoneName;
+    }
+
+    const probeY = window.scrollY + window.innerHeight * 0.35;
+    let activeKey = sections[0]?.key || "home";
+    for (const section of sections) {
+      const top = section.el.getBoundingClientRect().top + window.scrollY;
+      if (probeY >= top) {
+        activeKey = section.key;
+      }
+    }
+    if (progress > 0.97) {
+      activeKey = "contact";
+    }
+
+    navLinks.forEach(link => {
+      link.classList.toggle("is-active-depth", link.dataset.depthSection === activeKey);
+    });
+  };
+
+  const scheduleUpdate = () => {
+    if (rafPending) return;
+    rafPending = true;
+    window.requestAnimationFrame(updateGauge);
+  };
+
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate, { passive: true });
+  updateGauge();
 }
 
 // Auto-hide sidebar on Hero, show & fix on Menu/Slot

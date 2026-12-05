@@ -34,36 +34,67 @@ try {
     <i class="fa fa-bars" aria-hidden="true"></i>
   </button>
 
-  <!-- Sidebar/menu (Reference example.html: w3-sidebar w3-collapse w3-white w3-animate-left) -->
-  <nav class="w3-sidebar w3-collapse w3-white" id="mySidebar">
+  <!-- Sidebar/menu with Ocean Depth Gauge -->
+  <nav class="w3-sidebar w3-collapse depth-sidebar" id="mySidebar" data-depth-zone="surface">
     <button data-action="menu-close" class="w3-button w3-hide-large w3-right w3-large sidebar-close-btn" aria-label="Close menu">&times;</button>
-    <div class="sidebar-brand">
-      <img src="assets/images/decoration/whale-sidebar.png" alt="" aria-hidden="true">
-      <h1>OCEANBITE</h1>
-      <p>Campus Virtual Kitchen</p>
+
+    <div class="depth-ruler" aria-hidden="true">
+      <div class="depth-ruler-track">
+        <div class="depth-ruler-fill" id="depthRulerFill"></div>
+        <div class="depth-ruler-marker" id="depthRulerMarker"></div>
+      </div>
+      <div class="depth-ruler-ticks">
+        <span>0m</span>
+        <span>50m</span>
+        <span>200m</span>
+        <span>1000m</span>
+        <span>1200m</span>
+      </div>
     </div>
-    <div class="w3-bar-block w3-padding-16">
-      <a href="#home" data-action="menu-close" class="w3-bar-item w3-button nav-link">
-        <i class="fa fa-home fa-fw w3-margin-right"></i>HOME
-      </a>
-      <a href="#menu" data-action="menu-close" class="w3-bar-item w3-button nav-link">
-        <i class="fa fa-cutlery fa-fw w3-margin-right"></i>MENU
-      </a>
-      <a href="#topSellingTitle" data-action="top-selling-nav" class="w3-bar-item w3-button nav-link">
-        <img class="sidebar-nav-icon" src="assets/images/decoration/top-selling.png" alt="" aria-hidden="true">TOP-SELLING
-      </a>
-      <a href="checkout.php" data-action="menu-close" class="w3-bar-item w3-button nav-link">
-        <i class="fa fa-credit-card fa-fw w3-margin-right"></i>CHECKOUT
-      </a>
-      <a href="#contact" data-action="menu-close" class="w3-bar-item w3-button nav-link">
-        <i class="fa fa-phone fa-fw w3-margin-right"></i>CONTACT
-      </a>
-      <a href="#slotMachine" data-action="slot-nav" class="w3-bar-item w3-button nav-link sidebar-food-prompt">
-        <i class="fa fa-question-circle fa-fw w3-margin-right" aria-hidden="true"></i>DON'T KNOW WHAT TO EAT?
-      </a>
-      <button id="musicToggleBtn" type="button" data-action="music-toggle" class="w3-bar-item w3-button nav-link">
-        <i id="musicToggleIcon" class="fa fa-volume-off fa-fw w3-margin-right" aria-hidden="true"></i><span id="musicToggleLabel">UNMUTE MUSIC</span>
-      </button>
+
+    <div class="sidebar-content-col">
+      <div class="sidebar-brand">
+        <img src="assets/images/decoration/whale-sidebar.png" alt="" aria-hidden="true">
+        <h1>OCEANBITE</h1>
+        <p>Campus Virtual Kitchen</p>
+      </div>
+
+      <div class="depth-gauge-panel" aria-live="off">
+        <div class="depth-gauge-top">
+          <span class="depth-gauge-label"><i class="fa fa-tachometer" aria-hidden="true"></i> DEPTH</span>
+          <span id="depthZoneLabel" class="depth-zone-badge">Surface Shore</span>
+        </div>
+        <div class="depth-gauge-readout">
+          <span id="depthMetersValue">0</span><small>m</small>
+        </div>
+        <div class="depth-mini-bar">
+          <span id="depthMiniBarFill"></span>
+        </div>
+      </div>
+
+      <div class="w3-bar-block w3-padding-16">
+        <a href="#home" data-action="menu-close" data-depth-section="home" class="w3-bar-item w3-button nav-link is-active-depth">
+          <i class="fa fa-home fa-fw w3-margin-right"></i>HOME
+        </a>
+        <a href="#menu" data-action="menu-close" data-depth-section="menu" class="w3-bar-item w3-button nav-link">
+          <i class="fa fa-cutlery fa-fw w3-margin-right"></i>MENU
+        </a>
+        <a href="#topSellingTitle" data-action="top-selling-nav" data-depth-section="topSelling" class="w3-bar-item w3-button nav-link">
+          <img class="sidebar-nav-icon" src="assets/images/decoration/top-selling.png" alt="" aria-hidden="true">TOP-SELLING
+        </a>
+        <a href="checkout.php" data-action="menu-close" class="w3-bar-item w3-button nav-link">
+          <i class="fa fa-credit-card fa-fw w3-margin-right"></i>CHECKOUT
+        </a>
+        <a href="#contact" data-action="menu-close" data-depth-section="contact" class="w3-bar-item w3-button nav-link">
+          <i class="fa fa-phone fa-fw w3-margin-right"></i>CONTACT
+        </a>
+        <a href="#slotMachine" data-action="slot-nav" data-depth-section="slotMachine" class="w3-bar-item w3-button nav-link sidebar-food-prompt">
+          <i class="fa fa-question-circle fa-fw w3-margin-right" aria-hidden="true"></i>DON'T KNOW WHAT TO EAT?
+        </a>
+        <button id="musicToggleBtn" type="button" data-action="music-toggle" class="w3-bar-item w3-button nav-link">
+          <i id="musicToggleIcon" class="fa fa-volume-off fa-fw w3-margin-right" aria-hidden="true"></i><span id="musicToggleLabel">UNMUTE MUSIC</span>
+        </button>
+      </div>
     </div>
   </nav>
 

@@ -30,12 +30,13 @@ Features : Add, edit, and remove menu items stored in MySQL.
 
 4. Project Structure (inside src/)
 ---------------------------------
-- index.php                       Main storefront page (OceanBite Virtual Kitchen)
+- index.php                       Main storefront page (Hero, Menu, Deep-Sea Lucky Slot)
+- checkout.php                    Standalone express checkout page
 - admin.php                       Administrator menu management console
 - api/meals.php                   JSON endpoint returning menu items from MySQL
 - config/database.php             PDO MySQL connection settings
 - includes/meals_repository.php   Shared meal query and CRUD helpers
 - database/oceanbite.sql          MySQL schema and seed data (25 meals + admin)
-- assets/css/                     Storefront and admin stylesheets
-- assets/js/                      Interactive client logic (script.js)
-- assets/images/ & assets/music/  Static visual and audio assets
+- assets/css/                     Storefront, checkout, and admin stylesheets
+- assets/js/                      Interactive client logic (script.js, checkout.js)
+- assets/images/ & assets/music/  Static visual (background/decoration/meals) and audio assets
