@@ -231,6 +231,28 @@ body {
   color: var(--text-muted);
 }
 
+.form-error-hint {
+  display: block;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fdeceb;
+  border: 1px solid #f5b9b3;
+  color: #962c22;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.form-error-hint[hidden] {
+  display: none;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .image-preview-box {
   margin-top: 8px;
   border: 1px dashed var(--border-soft);

@@ -106,17 +106,26 @@ function validateMealInput(array $post, array $availableImages): array
  */
 function handleOptionalImageUpload(array $file, string $mealName, array &$errors): ?string
 {
-    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+    $uploadError = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($uploadError === UPLOAD_ERR_NO_FILE) {
         return null;
     }
 
-    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-        $errors[] = 'Image upload failed. Please try again.';
+    if ($uploadError === UPLOAD_ERR_INI_SIZE || $uploadError === UPLOAD_ERR_FORM_SIZE) {
+        $errors[] = sprintf(
+            'Uploaded image exceeds the server size limit (%s).',
+            ini_get('upload_max_filesize') ?: '10M'
+        );
         return null;
     }
 
-    if (($file['size'] ?? 0) > 5 * 1024 * 1024) {
-        $errors[] = 'Uploaded image must be 5 MB or smaller.';
+    if ($uploadError !== UPLOAD_ERR_OK) {
+        $errors[] = sprintf('Image upload failed (error code %d). Please try again.', (int) $uploadError);
+        return null;
+    }
+
+    if (($file['size'] ?? 0) > 2 * 1024 * 1024) {
+        $errors[] = 'Uploaded image must be 2 MB or smaller.';
         return null;
     }
 
@@ -172,6 +181,14 @@ $formValues = [
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo instanceof PDO) {
+    if (empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        setFlash(
+            'error',
+            sprintf('Uploaded file is too large (exceeds server post_max_size of %s).', ini_get('post_max_size') ?: '12M')
+        );
+        redirectAdmin();
+    }
+
     $action = (string) ($_POST['action'] ?? '');
 
     if (!verifyCsrfToken($_POST['csrf_token'] ?? null)) {
@@ -442,7 +459,8 @@ if ($isLoggedIn && $pdo instanceof PDO) {
             <div class="form-group">
               <label for="mealImageFile">Or Upload New Image (Optional)</label>
               <input type="file" id="mealImageFile" name="image_file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
-              <span class="form-hint">JPG, PNG, or WebP up to 5 MB. Leave empty to use the selected image above.</span>
+              <span class="form-hint">Allowed formats: JPG, PNG, or WebP. <strong>Maximum file size: 2 MB.</strong> Leave empty to use the selected image above.</span>
+              <span id="mealImageSizeWarning" class="form-error-hint" role="alert" hidden></span>
             </div>
 
             <div class="form-actions">
@@ -536,15 +554,44 @@ if ($isLoggedIn && $pdo instanceof PDO) {
       }
 
       if (fileEl && previewEl && pathLabelEl) {
+        const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+        const sizeWarningEl = document.getElementById("mealImageSizeWarning");
+        const submitBtn = fileEl.closest("form")?.querySelector('button[type="submit"]');
+
         fileEl.addEventListener("change", () => {
           const file = fileEl.files && fileEl.files[0];
           if (!file) {
+            if (sizeWarningEl) {
+              sizeWarningEl.hidden = true;
+              sizeWarningEl.textContent = "";
+            }
+            if (submitBtn) submitBtn.disabled = false;
             if (selectEl) {
               previewEl.src = selectEl.value;
               pathLabelEl.textContent = selectEl.value;
             }
             return;
           }
+
+          if (file.size > MAX_UPLOAD_BYTES) {
+            const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+            if (sizeWarningEl) {
+              sizeWarningEl.textContent = `Selected file is ${sizeMb} MB, which exceeds the 2 MB upload limit. Please choose a smaller image.`;
+              sizeWarningEl.hidden = false;
+            }
+            if (submitBtn) submitBtn.disabled = true;
+            if (selectEl) {
+              previewEl.src = selectEl.value;
+              pathLabelEl.textContent = selectEl.value;
+            }
+            return;
+          }
+
+          if (sizeWarningEl) {
+            sizeWarningEl.hidden = true;
+            sizeWarningEl.textContent = "";
+          }
+          if (submitBtn) submitBtn.disabled = false;
           previewEl.src = URL.createObjectURL(file);
           pathLabelEl.textContent = "New upload: " + file.name;
         });
