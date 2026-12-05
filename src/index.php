@@ -82,14 +82,14 @@ try {
         <a href="#topSellingTitle" data-action="top-selling-nav" data-depth-section="topSelling" class="w3-bar-item w3-button nav-link">
           <img class="sidebar-nav-icon" src="assets/images/decoration/top-selling.png" alt="" aria-hidden="true">TOP-SELLING
         </a>
+        <a href="#slotMachine" data-action="slot-nav" data-depth-section="slotMachine" class="w3-bar-item w3-button nav-link sidebar-food-prompt">
+          <i class="fa fa-question-circle fa-fw w3-margin-right" aria-hidden="true"></i>DON'T KNOW WHAT TO EAT?
+        </a>
         <a href="checkout.php" data-action="menu-close" class="w3-bar-item w3-button nav-link">
           <i class="fa fa-credit-card fa-fw w3-margin-right"></i>CHECKOUT
         </a>
         <a href="#contact" data-action="menu-close" data-depth-section="contact" class="w3-bar-item w3-button nav-link">
           <i class="fa fa-phone fa-fw w3-margin-right"></i>CONTACT
-        </a>
-        <a href="#slotMachine" data-action="slot-nav" data-depth-section="slotMachine" class="w3-bar-item w3-button nav-link sidebar-food-prompt">
-          <i class="fa fa-question-circle fa-fw w3-margin-right" aria-hidden="true"></i>DON'T KNOW WHAT TO EAT?
         </a>
         <button id="musicToggleBtn" type="button" data-action="music-toggle" class="w3-bar-item w3-button nav-link">
           <i id="musicToggleIcon" class="fa fa-volume-off fa-fw w3-margin-right" aria-hidden="true"></i><span id="musicToggleLabel">UNMUTE MUSIC</span>
