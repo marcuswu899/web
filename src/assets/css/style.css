@@ -1887,9 +1887,17 @@ body, h1, h2, h3, h4, h5, h6 {
   transition: all 0.25s ease;
 }
 
-.checkout-btn:hover {
+.checkout-btn:hover:not(:disabled) {
   background: linear-gradient(135deg, #0c3e6b 0%, #006499 100%);
   transform: translateY(-2px);
+}
+
+.checkout-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
+  transform: none;
+  box-shadow: none;
 }
 
 /* ==========================================================================

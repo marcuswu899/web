@@ -874,8 +874,18 @@ function updateCartUI() {
   if (cartCountBadge) cartCountBadge.textContent = totalCount;
   if (cartBtnTotal) cartBtnTotal.textContent = formatPrice(totalAmount);
   if (cartDrawerSubtotal) cartDrawerSubtotal.textContent = formatPrice(totalAmount);
+
+  const checkoutBtn = document.querySelector(".checkout-btn");
+  if (checkoutBtn) {
+    const isEmpty = totalCount === 0;
+    checkoutBtn.disabled = isEmpty;
+    checkoutBtn.setAttribute("aria-disabled", String(isEmpty));
+    checkoutBtn.title = isEmpty ? "Add at least one meal before checking out" : "";
+  }
 }
 
 function proceedToCheckoutFromCart() {
+  const hasItems = Object.keys(cart).some(id => cart[id] > 0 && MENU_ITEMS.some(m => m.id === id));
+  if (!hasItems) return;
   window.location.href = "checkout.php";
 }
