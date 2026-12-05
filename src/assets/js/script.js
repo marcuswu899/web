@@ -14,6 +14,12 @@ function formatPrice(price) {
   return `NT$${Number(price).toLocaleString("zh-TW")}`;
 }
 
+function refreshIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === "function") {
+    window.lucide.createIcons();
+  }
+}
+
 async function loadMenuItemsFallback() {
   if (MENU_ITEMS.length > 0) return;
   try {
@@ -102,6 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderMenu();
   updateCartUI();
   initSlotMachine();
+  refreshIcons();
   loadMenuItemsFallback();
 });
 
@@ -336,8 +343,13 @@ function syncMusicToggle() {
   const audio = document.getElementById("backgroundMusic");
   if (!audio) return;
   const muted = audio.muted;
-  document.getElementById("musicToggleIcon").className = `fa ${muted ? "fa-volume-off" : "fa-volume-up"} fa-fw w3-margin-right`;
-  document.getElementById("musicToggleLabel").textContent = muted ? "UNMUTE MUSIC" : "MUTE MUSIC";
+  const iconWrap = document.getElementById("musicToggleIconWrap");
+  if (iconWrap) {
+    iconWrap.innerHTML = `<i data-lucide="${muted ? "volume-x" : "volume-2"}"></i>`;
+  }
+  const label = document.getElementById("musicToggleLabel");
+  if (label) label.textContent = muted ? "UNMUTE MUSIC" : "MUTE MUSIC";
+  refreshIcons();
 }
 
 function toggleBackgroundMusic() {
@@ -430,7 +442,8 @@ function spinSlotMachine() {
   lastSlotWinner = null;
   if (spinBtn) spinBtn.disabled = true;
   if (resultBanner) {
-    resultBanner.innerHTML = `<p class="slot-result-idle"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Diving into the menu...</p>`;
+    resultBanner.innerHTML = `<p class="slot-result-idle"><i data-lucide="loader-2" class="icon-spin" aria-hidden="true"></i> Diving into the menu...</p>`;
+    refreshIcons();
   }
 
   const TARGET_INDEX = 44;
@@ -484,14 +497,15 @@ function spinSlotMachine() {
           </div>
           <div class="slot-result-actions">
             <button type="button" class="slot-action-btn slot-action-cart" data-action="cart-toggle">
-              <i class="fa fa-shopping-cart" aria-hidden="true"></i> View Cart
+              <i data-lucide="shopping-cart" aria-hidden="true"></i> View Cart
             </button>
             <button type="button" class="slot-action-btn slot-action-undo" data-action="slot-undo">
-              <i class="fa fa-undo" aria-hidden="true"></i> Remove
+              <i data-lucide="undo-2" aria-hidden="true"></i> Remove
             </button>
           </div>
         </div>
       `;
+      refreshIcons();
     }
 
     slotSpinning = false;
@@ -680,9 +694,9 @@ function renderMenu(animateIn = false) {
             </div>
             <p class="food-desc">${safeDesc}</p>
             <div class="food-action">
-              <span class="view-detail-hint"><i class="fa fa-info-circle"></i> Click to customize</span>
+              <span class="view-detail-hint"><i data-lucide="info" aria-hidden="true"></i> Click to customize</span>
               <button type="button" class="quick-add-btn" data-item-id="${safeId}" title="Quick Add">
-                <i class="fa fa-plus"></i>
+                <i data-lucide="plus" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -690,6 +704,8 @@ function renderMenu(animateIn = false) {
       `;
     }).join("");
   }
+
+  refreshIcons();
 
   // Render Pagination Buttons
   if (totalPages <= 1) {
@@ -817,7 +833,7 @@ function updateCartUI() {
   if (itemIds.length === 0) {
     itemsHtml = `
           <div class="cart-empty-message">
-            <i class="fa fa-shopping-basket cart-empty-icon"></i>
+            <i data-lucide="shopping-basket" class="cart-empty-icon" aria-hidden="true"></i>
             <p>Your cart is empty.</p>
             <span class="w3-small">Add delicious dorm meals to begin!</span>
           </div>
@@ -851,7 +867,10 @@ function updateCartUI() {
     });
   }
 
-  if (cartItemsList) cartItemsList.innerHTML = itemsHtml;
+  if (cartItemsList) {
+    cartItemsList.innerHTML = itemsHtml;
+    refreshIcons();
+  }
   if (cartCountBadge) cartCountBadge.textContent = totalCount;
   if (cartBtnTotal) cartBtnTotal.textContent = formatPrice(totalAmount);
   if (cartDrawerSubtotal) cartDrawerSubtotal.textContent = formatPrice(totalAmount);

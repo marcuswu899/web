@@ -225,6 +225,9 @@ document.addEventListener("DOMContentLoaded", () => {
   initPointerTrail();
   initSubmarineAnimation();
   renderCheckoutSummary();
+  if (window.lucide && typeof window.lucide.createIcons === "function") {
+    window.lucide.createIcons();
+  }
 
   const checkoutForm = document.getElementById("checkoutForm");
   if (checkoutForm) {

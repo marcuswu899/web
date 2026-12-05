@@ -282,7 +282,6 @@ if ($isLoggedIn && $pdo instanceof PDO) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OceanBite Admin — Menu Manager</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:400,600,700,800">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="stylesheet" href="assets/css/admin.css?v=<?= filemtime(__DIR__ . '/assets/css/admin.css') ?>">
 </head>
 <body>
@@ -299,18 +298,18 @@ if ($isLoggedIn && $pdo instanceof PDO) {
 
       <div class="admin-header-actions">
         <a href="index.php" class="btn btn-outline-light">
-          <i class="fa fa-cutlery" aria-hidden="true"></i> Storefront
+          <i data-lucide="utensils" aria-hidden="true"></i> Storefront
         </a>
         <?php if ($isLoggedIn): ?>
           <span class="admin-user-pill">
-            <i class="fa fa-user-circle" aria-hidden="true"></i>
+            <i data-lucide="circle-user" aria-hidden="true"></i>
             <?= e((string) ($_SESSION['admin_username'] ?? 'admin')) ?>
           </span>
           <form method="post" action="admin.php" class="inline-form">
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
             <input type="hidden" name="action" value="logout">
             <button type="submit" class="btn btn-danger btn-sm">
-              <i class="fa fa-sign-out" aria-hidden="true"></i> Logout
+              <i data-lucide="log-out" aria-hidden="true"></i> Logout
             </button>
           </form>
         <?php endif; ?>
@@ -326,7 +325,7 @@ if ($isLoggedIn && $pdo instanceof PDO) {
     <main class="login-wrapper">
       <section class="card">
         <h2 class="card-title">
-          <span><i class="fa fa-lock" aria-hidden="true"></i> Administrator Login</span>
+          <span><i data-lucide="lock" aria-hidden="true"></i> Administrator Login</span>
         </h2>
 
         <?php if ($flash): ?>
@@ -357,7 +356,7 @@ if ($isLoggedIn && $pdo instanceof PDO) {
 
           <div class="form-actions">
             <button type="submit" class="btn btn-primary" style="width: 100%;">
-              <i class="fa fa-sign-in" aria-hidden="true"></i> Sign In
+              <i data-lucide="log-in" aria-hidden="true"></i> Sign In
             </button>
           </div>
         </form>
@@ -383,7 +382,7 @@ if ($isLoggedIn && $pdo instanceof PDO) {
         <section class="card">
           <h2 class="card-title">
             <span>
-              <i class="fa <?= $editingMeal ? 'fa-pencil' : 'fa-plus-circle' ?>" aria-hidden="true"></i>
+              <i data-lucide="<?= $editingMeal ? 'pencil' : 'plus-circle' ?>" aria-hidden="true"></i>
               <?= $editingMeal ? 'Edit Meal #' . (int) $editingMeal['id'] : 'Add New Meal' ?>
             </span>
           </h2>
@@ -448,7 +447,7 @@ if ($isLoggedIn && $pdo instanceof PDO) {
 
             <div class="form-actions">
               <button type="submit" class="btn btn-success">
-                <i class="fa fa-save" aria-hidden="true"></i>
+                <i data-lucide="save" aria-hidden="true"></i>
                 <?= $editingMeal ? 'Save Changes' : 'Add Meal' ?>
               </button>
               <?php if ($editingMeal): ?>
@@ -460,7 +459,7 @@ if ($isLoggedIn && $pdo instanceof PDO) {
 
         <section class="card">
           <h2 class="card-title">
-            <span><i class="fa fa-list" aria-hidden="true"></i> Menu Items (<?= count($meals) ?>)</span>
+            <span><i data-lucide="list" aria-hidden="true"></i> Menu Items (<?= count($meals) ?>)</span>
           </h2>
 
           <div class="table-wrap">
@@ -500,7 +499,7 @@ if ($isLoggedIn && $pdo instanceof PDO) {
                       <td>
                         <div class="row-actions">
                           <a href="admin.php?edit=<?= (int) $meal['id'] ?>" class="btn btn-primary btn-sm" title="Edit">
-                            <i class="fa fa-pencil" aria-hidden="true"></i> Edit
+                            <i data-lucide="pencil" aria-hidden="true"></i> Edit
                           </a>
                           <form method="post" action="admin.php" class="inline-form"
                                 onsubmit="return confirm('Delete <?= e((string) $meal['name']) ?>?');">
@@ -508,7 +507,7 @@ if ($isLoggedIn && $pdo instanceof PDO) {
                             <input type="hidden" name="action" value="delete_meal">
                             <input type="hidden" name="meal_id" value="<?= (int) $meal['id'] ?>">
                             <button type="submit" class="btn btn-danger btn-sm" title="Delete">
-                              <i class="fa fa-trash" aria-hidden="true"></i>
+                              <i data-lucide="trash-2" aria-hidden="true"></i>
                             </button>
                           </form>
                         </div>
@@ -553,5 +552,11 @@ if ($isLoggedIn && $pdo instanceof PDO) {
     </script>
   <?php endif; ?>
 
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      window.lucide.createIcons();
+    }
+  </script>
 </body>
 </html>

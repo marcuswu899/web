@@ -3010,6 +3010,58 @@ body, h1, h2, h3, h4, h5, h6 {
   color: #ffd3c7;
 }
 
+/* ==========================================================================
+   Lucide SVG Icon Alignment & Sizing
+   ========================================================================== */
+svg.lucide {
+  width: 1.08em;
+  height: 1.08em;
+  stroke-width: 2.2;
+  vertical-align: -0.16em;
+  flex-shrink: 0;
+}
+
+.nav-link svg.lucide {
+  width: 17px;
+  height: 17px;
+  margin-right: 12px;
+}
+
+.nav-icon-slot {
+  display: inline-flex;
+  align-items: center;
+}
+
+.floating-cart-btn svg.lucide {
+  width: 21px;
+  height: 21px;
+}
+
+.cart-empty-icon {
+  width: 44px !important;
+  height: 44px !important;
+  margin-bottom: 10px;
+}
+
+.payment-label svg.lucide {
+  width: 24px;
+  height: 24px;
+}
+
+.success-icon-wrap svg.lucide {
+  width: 40px;
+  height: 40px;
+  stroke-width: 2.6;
+}
+
+@keyframes lucide-spin {
+  to { transform: rotate(360deg); }
+}
+
+.icon-spin {
+  animation: lucide-spin 1s linear infinite;
+}
+
 @media (max-width: 600px) {
   .slot-section {
     padding: 72px 14px 86px;

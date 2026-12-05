@@ -23,7 +23,6 @@ try {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="https://www.w3schools.com/w3css/6/w3.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:300,400,600,700,800">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/assets/css/style.css') ?>">
 </head>
 
@@ -31,7 +30,7 @@ try {
 
   <!-- Mobile Menu Toggle Button (Only appears on small screens / w3-hide-large) -->
   <button id="menuToggleBtn" class="w3-hide-large" data-action="menu-open" aria-label="Open Navigation Menu">
-    <i class="fa fa-bars" aria-hidden="true"></i>
+    <i data-lucide="menu" aria-hidden="true"></i>
   </button>
 
   <!-- Sidebar/menu with Ocean Depth Gauge -->
@@ -61,7 +60,7 @@ try {
 
       <div class="depth-gauge-panel" aria-live="off">
         <div class="depth-gauge-top">
-          <span class="depth-gauge-label"><i class="fa fa-tachometer" aria-hidden="true"></i> DEPTH</span>
+          <span class="depth-gauge-label"><i data-lucide="gauge" aria-hidden="true"></i> DEPTH</span>
           <span id="depthZoneLabel" class="depth-zone-badge">Surface Shore</span>
         </div>
         <div class="depth-gauge-readout">
@@ -74,22 +73,22 @@ try {
 
       <div class="w3-bar-block w3-padding-16">
         <a href="#home" data-action="menu-close" data-depth-section="home" class="w3-bar-item w3-button nav-link is-active-depth">
-          <i class="fa fa-home fa-fw w3-margin-right"></i>HOME
+          <i data-lucide="home" aria-hidden="true"></i>HOME
         </a>
         <a href="#menu" data-action="menu-close" data-depth-section="menu" class="w3-bar-item w3-button nav-link">
-          <i class="fa fa-cutlery fa-fw w3-margin-right"></i>MENU
+          <i data-lucide="utensils" aria-hidden="true"></i>MENU
         </a>
         <a href="#topSellingTitle" data-action="top-selling-nav" data-depth-section="topSelling" class="w3-bar-item w3-button nav-link">
-          <img class="sidebar-nav-icon" src="assets/images/decoration/top-selling.png" alt="" aria-hidden="true">TOP-SELLING
+          <i data-lucide="flame" aria-hidden="true"></i>TOP-SELLING
         </a>
         <a href="#slotMachine" data-action="slot-nav" data-depth-section="slotMachine" class="w3-bar-item w3-button nav-link sidebar-food-prompt">
-          <i class="fa fa-question-circle fa-fw w3-margin-right" aria-hidden="true"></i>DON'T KNOW WHAT TO EAT?
+          <i data-lucide="circle-help" aria-hidden="true"></i>DON'T KNOW WHAT TO EAT?
         </a>
         <a href="#contact" data-action="menu-close" data-depth-section="contact" class="w3-bar-item w3-button nav-link">
-          <i class="fa fa-phone fa-fw w3-margin-right"></i>CONTACT
+          <i data-lucide="phone" aria-hidden="true"></i>CONTACT
         </a>
         <button id="musicToggleBtn" type="button" data-action="music-toggle" class="w3-bar-item w3-button nav-link">
-          <i id="musicToggleIcon" class="fa fa-volume-off fa-fw w3-margin-right" aria-hidden="true"></i><span id="musicToggleLabel">UNMUTE MUSIC</span>
+          <span id="musicToggleIconWrap" class="nav-icon-slot" aria-hidden="true"><i data-lucide="volume-x"></i></span><span id="musicToggleLabel">UNMUTE MUSIC</span>
         </button>
       </div>
     </div>
@@ -129,7 +128,7 @@ try {
 
         <!-- Category Filter -->
         <div class="filter-bar">
-          <span class="filter-label"><i class="fa fa-sliders" aria-hidden="true"></i> Filter</span>
+          <span class="filter-label"><i data-lucide="sliders-horizontal" aria-hidden="true"></i> Filter</span>
           <button type="button" class="filter-btn active" data-category="all">All</button>
           <button type="button" class="filter-btn" data-category="staples">Staples</button>
           <button type="button" class="filter-btn" data-category="drinks-snacks">Drinks & Snacks</button>
@@ -179,7 +178,7 @@ try {
     <section id="slotMachine" class="slot-section" aria-labelledby="slotTitle">
       <div class="slot-container">
         <div class="slot-header">
-          <span class="slot-depth-tag"><i class="fa fa-compass" aria-hidden="true"></i> 1000m Deep-Sea Lucky Slot</span>
+          <span class="slot-depth-tag"><i data-lucide="compass" aria-hidden="true"></i> 1000m Deep-Sea Lucky Slot</span>
           <h2 id="slotTitle" class="slot-title">Don't Know What to Eat?</h2>
           <p class="slot-subtitle">Pick a category, pull the reel, and we'll drop the winning dish straight into your cart!</p>
         </div>
@@ -202,7 +201,7 @@ try {
 
         <div class="slot-controls">
           <button id="slotSpinBtn" type="button" class="slot-spin-btn" data-action="slot-spin">
-            <i class="fa fa-random" aria-hidden="true"></i> SPIN &amp; ADD TO CART
+            <i data-lucide="shuffle" aria-hidden="true"></i> SPIN &amp; ADD TO CART
           </button>
         </div>
 
@@ -252,7 +251,7 @@ try {
             <button type="button" class="qty-btn" data-action="modal-qty" data-delta="1">&plus;</button>
           </div>
           <button type="button" class="modal-add-btn" data-action="modal-add">
-            <i class="fa fa-cart-plus"></i> Add to Cart
+            <i data-lucide="shopping-cart" aria-hidden="true"></i> Add to Cart
           </button>
         </div>
       </div>
@@ -262,7 +261,7 @@ try {
   <!-- Floating Cart Button -->
   <div id="floatingCartBtn" class="floating-cart-btn" data-action="cart-toggle">
     <div class="cart-icon-wrapper">
-      <i class="fa fa-shopping-cart" style="font-size:1.35rem;"></i>
+      <i data-lucide="shopping-cart" aria-hidden="true"></i>
       <span id="cartCountBadge" class="cart-count-badge">0</span>
     </div>
     <span id="cartBtnTotal" class="cart-btn-total">NT$0</span>
@@ -276,7 +275,7 @@ try {
   <div id="cartDrawerOverlay" class="cart-drawer-overlay" data-action="cart-toggle"></div>
   <aside id="cartDrawer" class="cart-drawer">
     <div class="cart-drawer-header">
-      <h3 class="cart-drawer-title"><i class="fa fa-shopping-basket"></i> Your Cart</h3>
+      <h3 class="cart-drawer-title"><i data-lucide="shopping-basket" aria-hidden="true"></i> Your Cart</h3>
       <button class="cart-close-btn" data-action="cart-toggle" aria-label="Close cart">&times;</button>
     </div>
     <div id="cartItemsList" class="cart-items-list">
@@ -288,13 +287,13 @@ try {
         <span id="cartDrawerSubtotal">NT$0</span>
       </div>
       <button class="checkout-btn" data-action="cart-checkout">
-        Proceed to Checkout <i class="fa fa-arrow-right"></i>
+        Proceed to Checkout <i data-lucide="arrow-right" aria-hidden="true"></i>
       </button>
     </div>
   </aside>
 
   <div id="cartToast" class="cart-toast" role="status" aria-live="polite" aria-atomic="true">
-    <span class="cart-toast-icon"><i class="fa fa-check" aria-hidden="true"></i></span>
+    <span class="cart-toast-icon"><i data-lucide="check" aria-hidden="true"></i></span>
     <span class="cart-toast-copy">
       <strong>Added to your order</strong>
       <span id="cartToastItem"></span>
@@ -305,6 +304,7 @@ try {
   <script>
     window.OCEANBITE_MENU_ITEMS = <?= json_encode($menuItems, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
   </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="assets/js/script.js?v=<?= filemtime(__DIR__ . '/assets/js/script.js') ?>"></script>
 
 </body>

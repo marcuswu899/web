@@ -23,7 +23,6 @@ try {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="https://www.w3schools.com/w3css/6/w3.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:300,400,600,700,800">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/assets/css/style.css') ?>">
 </head>
 
@@ -32,14 +31,14 @@ try {
   <header class="checkout-topbar">
     <div class="checkout-topbar-inner">
       <a href="index.php#menu" class="checkout-back-link">
-        <i class="fa fa-arrow-left" aria-hidden="true"></i> Back to Menu
+        <i data-lucide="arrow-left" aria-hidden="true"></i> Back to Menu
       </a>
       <a href="index.php#home" class="checkout-brand-link">
         <img src="assets/images/decoration/whale-sidebar.png" alt="" aria-hidden="true">
         <span>OCEANBITE</span>
       </a>
       <span class="checkout-topbar-badge">
-        <i class="fa fa-shopping-bag" aria-hidden="true"></i>
+        <i data-lucide="shopping-bag" aria-hidden="true"></i>
         <span id="checkoutTopbarCount">0 items</span>
       </span>
     </div>
@@ -66,7 +65,7 @@ try {
         <div class="checkout-grid">
           <!-- Order Summary Card -->
           <div class="summary-card">
-            <h3><i class="fa fa-book w3-margin-right"></i>Order Summary</h3>
+            <h3><i data-lucide="receipt-text" class="w3-margin-right" aria-hidden="true"></i>Order Summary</h3>
             <div id="checkoutSummaryList" class="summary-items">
               <!-- Dynamically populated from localStorage + MySQL catalog -->
             </div>
@@ -88,7 +87,7 @@ try {
 
           <!-- Checkout Details Form Card -->
           <div class="checkout-form-card">
-            <h3><i class="fa fa-truck checkout-details-icon w3-margin-right" aria-hidden="true"></i>Delivery &amp; Payment Details</h3>
+            <h3><i data-lucide="truck" class="checkout-details-icon w3-margin-right" aria-hidden="true"></i>Delivery &amp; Payment Details</h3>
             <form id="checkoutForm">
               <div class="form-group">
                 <label for="studentName">Student Full Name</label>
@@ -140,17 +139,17 @@ try {
                 <div class="payment-options">
                   <label class="payment-label selected" data-action="select-payment">
                     <input type="radio" name="paymentMethod" value="Cash on Delivery" checked>
-                    <i class="fa fa-money"></i>
+                    <i data-lucide="banknote" aria-hidden="true"></i>
                     <span>Cash on Delivery</span>
                   </label>
                   <label class="payment-label" data-action="select-payment">
                     <input type="radio" name="paymentMethod" value="Credit Card">
-                    <i class="fa fa-credit-card"></i>
+                    <i data-lucide="credit-card" aria-hidden="true"></i>
                     <span>Credit Card</span>
                   </label>
                   <label class="payment-label" data-action="select-payment">
                     <input type="radio" name="paymentMethod" value="Mobile Payment">
-                    <i class="fa fa-mobile"></i>
+                    <i data-lucide="smartphone" aria-hidden="true"></i>
                     <span>Mobile Payment</span>
                   </label>
                 </div>
@@ -162,7 +161,7 @@ try {
               </div>
 
               <button type="submit" class="place-order-btn">
-                <i class="fa fa-paper-plane"></i> Place Order
+                <i data-lucide="send" aria-hidden="true"></i> Place Order
               </button>
             </form>
           </div>
@@ -180,7 +179,7 @@ try {
   <div id="orderSuccessOverlay" class="modal-overlay">
     <div class="success-modal-card">
       <div class="success-icon-wrap">
-        <i class="fa fa-check"></i>
+        <i data-lucide="check" aria-hidden="true"></i>
       </div>
       <h2>Order Placed Successfully!</h2>
       <p class="w3-text-grey">OceanBite is firing up the kitchen now.</p>
@@ -198,6 +197,7 @@ try {
   <script>
     window.OCEANBITE_MENU_ITEMS = <?= json_encode($menuItems, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
   </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="assets/js/checkout.js?v=<?= filemtime(__DIR__ . '/assets/js/checkout.js') ?>"></script>
 
 </body>
