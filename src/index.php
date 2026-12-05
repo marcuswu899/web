@@ -52,7 +52,7 @@ try {
       <a href="#topSellingTitle" data-action="top-selling-nav" class="w3-bar-item w3-button nav-link">
         <img class="sidebar-nav-icon" src="assets/images/decoration/top-selling.png" alt="" aria-hidden="true">TOP-SELLING
       </a>
-      <a href="#checkoutHeader" data-action="menu-close" class="w3-bar-item w3-button nav-link">
+      <a href="checkout.php" data-action="menu-close" class="w3-bar-item w3-button nav-link">
         <i class="fa fa-credit-card fa-fw w3-margin-right"></i>CHECKOUT
       </a>
       <a href="#contact" data-action="menu-close" class="w3-bar-item w3-button nav-link">
@@ -147,128 +147,7 @@ try {
       </div>
     </section>
 
-    <!-- 3. Checkout Page Section (Evening Tone Transition) -->
-    <section id="checkout" class="checkout-section">
-      <div class="checkout-container">
-        <div class="checkout-header" id="checkoutHeader">
-          <h2 class="checkout-title">Express Checkout</h2>
-          <p class="checkout-subtitle">Zero delivery fee on campus. Hot & fresh delivered straight to your dorm building.</p>
-        </div>
-
-        <div class="checkout-sea-life" aria-hidden="true">
-          <img src="assets/images/decoration/checkout-octopus.svg" alt="" />
-        </div>
-
-        <div class="checkout-grid">
-          <!-- Order Summary Card -->
-          <div class="summary-card">
-            <h3><i class="fa fa-book w3-margin-right"></i>Order Summary</h3>
-            <div id="checkoutSummaryList" class="summary-items">
-              <!-- Dynamically populated -->
-            </div>
-            <div class="summary-totals">
-              <div class="summary-line">
-                <span>Subtotal</span>
-                <span id="checkoutSubtotal">NT$0</span>
-              </div>
-              <div class="summary-line">
-                <span>Campus Speed Delivery</span>
-                <span class="w3-text-green" style="font-weight:700;">FREE</span>
-              </div>
-              <div class="summary-line grand-total">
-                <span>Grand Total</span>
-                <span id="checkoutGrandTotal">NT$0</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Checkout Details Form Card -->
-          <div class="checkout-form-card">
-            <h3><i class="fa fa-truck checkout-details-icon w3-margin-right" aria-hidden="true"></i>Delivery & Payment Details</h3>
-            <form id="checkoutForm">
-              <div class="form-group">
-                <label for="studentName">Student Full Name</label>
-                <input type="text" id="studentName" required placeholder="e.g. Alex Wu">
-              </div>
-
-              <div class="form-group">
-                <label for="studentPhone">Contact Phone Number</label>
-                <input type="tel" id="studentPhone" required placeholder="e.g. 0912-345-678">
-              </div>
-
-              <!-- College Dorm Delivery Details -->
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="dormBuilding">Dormitory / Campus Building</label>
-                  <select id="dormBuilding" required>
-                    <option value="" disabled selected>Select your campus dorm</option>
-                    <optgroup label="Wuling Village">
-                      <option value="Wuling Village 1">Wuling Village 1</option>
-                      <option value="Wuling Village 2">Wuling Village 2</option>
-                      <option value="Wuling Village 3">Wuling Village 3</option>
-                      <option value="Wuling Village 4">Wuling Village 4</option>
-                    </optgroup>
-                    <optgroup label="Tsui-heng Dormitory Building">
-                      <option value="Tsui-heng Dormitory Building A">Tsui-heng Dormitory Building A</option>
-                      <option value="Tsui-heng Dormitory Building B">Tsui-heng Dormitory Building B</option>
-                      <option value="Tsui-heng Dormitory Building C">Tsui-heng Dormitory Building C</option>
-                      <option value="Tsui-heng Dormitory Building D">Tsui-heng Dormitory Building D</option>
-                      <option value="Tsui-heng Dormitory Building E">Tsui-heng Dormitory Building E</option>
-                      <option value="Tsui-heng Dormitory Building F">Tsui-heng Dormitory Building F</option>
-                      <option value="Tsui-heng Dormitory Building G">Tsui-heng Dormitory Building G</option>
-                      <option value="Tsui-heng Dormitory Building H">Tsui-heng Dormitory Building H</option>
-                      <option value="Tsui-heng Dormitory Building I">Tsui-heng Dormitory Building I</option>
-                      <option value="Tsui-heng Dormitory Building J">Tsui-heng Dormitory Building J</option>
-                      <option value="Tsui-heng Dormitory Building K">Tsui-heng Dormitory Building K</option>
-                      <option value="Tsui-heng Dormitory Building L">Tsui-heng Dormitory Building L</option>
-                    </optgroup>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label for="roomNumber">Room / Unit #</label>
-                  <input type="text" id="roomNumber" required placeholder="e.g. Room 402">
-                </div>
-              </div>
-
-              <!-- Payment Method Selection -->
-              <div class="form-group">
-                <label>Payment Method</label>
-                <div class="payment-options">
-                  <label class="payment-label selected" data-action="select-payment">
-                    <input type="radio" name="paymentMethod" value="Cash on Delivery" checked>
-                    <i class="fa fa-money"></i>
-                    <span>Cash on Delivery</span>
-                  </label>
-                  <label class="payment-label" data-action="select-payment">
-                    <input type="radio" name="paymentMethod" value="Credit Card">
-                    <i class="fa fa-credit-card"></i>
-                    <span>Credit Card</span>
-                  </label>
-                  <label class="payment-label" data-action="select-payment">
-                    <input type="radio" name="paymentMethod" value="Mobile Payment">
-                    <i class="fa fa-mobile"></i>
-                    <span>Mobile Payment</span>
-                  </label>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="orderNotes">Special Instructions (Optional)</label>
-                <textarea id="orderNotes" rows="2" placeholder="e.g. Leave at dorm front desk, call upon arrival"></textarea>
-              </div>
-
-              <button type="submit" class="place-order-btn">
-                <i class="fa fa-paper-plane"></i> Place Order
-              </button>
-            </form>
-          </div>
-          <button type="button" class="delivery-submarine" aria-label="Boost submarine">
-            <span class="submarine-wake" aria-hidden="true"></span>
-            <img src="assets/images/decoration/checkout-submarine.png" alt="">
-          </button>
-        </div>
-      </div>
-    </section>
+    <!-- 3. Deep-Sea Slot Section (populated in next milestone) -->
 
     <!-- 5. Footer Section -->
     <footer id="contact" class="site-footer">
@@ -350,25 +229,6 @@ try {
       </button>
     </div>
   </aside>
-
-  <!-- Order Success Animated Modal -->
-  <div id="orderSuccessOverlay" class="modal-overlay">
-    <div class="success-modal-card">
-      <div class="success-icon-wrap">
-        <i class="fa fa-check"></i>
-      </div>
-      <h2>Order Placed Successfully!</h2>
-      <p class="w3-text-grey">OceanBite is firing up the kitchen now.</p>
-      
-      <div class="success-details" id="successOrderDetails">
-        <!-- Order info dynamically populated -->
-      </div>
-
-      <button class="success-close-btn" data-action="success-close">
-        Back to Menu
-      </button>
-    </div>
-  </div>
 
   <!-- Food picker wheel -->
   <div id="foodWheelOverlay" class="modal-overlay wheel-overlay" data-action="wheel-overlay" aria-hidden="true">

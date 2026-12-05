@@ -30,11 +30,40 @@ async function loadMenuItemsFallback() {
   }
 }
 
+const CART_STORAGE_KEY = "oceanbite_cart";
+
+function loadCartFromStorage() {
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const sanitized = {};
+    Object.entries(parsed).forEach(([id, qty]) => {
+      const n = Math.floor(Number(qty));
+      if (id && Number.isFinite(n) && n > 0) {
+        sanitized[id] = n;
+      }
+    });
+    return sanitized;
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveCartToStorage() {
+  try {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  } catch (_) {
+    // Ignore storage quota errors in restricted browsing modes
+  }
+}
+
 // State Variables
 let currentCategory = "all";
 let currentPage = 1;
 const ITEMS_PER_PAGE = 6;
-let cart = {}; // { itemId: quantity }
+let cart = loadCartFromStorage(); // { itemId: quantity }
 let activeModalItem = null;
 let activeModalQty = 1;
 let wheelSpinning = false;
@@ -202,14 +231,12 @@ document.addEventListener("click", event => {
           block: "center"
         });
         break;
-      case "select-payment": selectPayment(target); break;
       case "modal-overlay": closeModalOnOverlay(event); break;
       case "modal-close": closeDetailModal(); break;
       case "modal-qty": adjustModalQty(Number(target.dataset.delta)); break;
       case "modal-add": addCurrentModalToCart(); break;
       case "cart-toggle": toggleCartDrawer(); break;
       case "cart-checkout": proceedToCheckoutFromCart(); break;
-      case "success-close": closeSuccessModal(); break;
       case "wheel-open": event.preventDefault(); openFoodWheel(); break;
       case "music-toggle": toggleBackgroundMusic(); break;
       case "wheel-close": closeFoodWheel(); break;
@@ -219,7 +246,12 @@ document.addEventListener("click", event => {
   }
 });
 
-document.getElementById("checkoutForm").addEventListener("submit", handlePlaceOrder);
+window.addEventListener("storage", event => {
+  if (event.key === CART_STORAGE_KEY) {
+    cart = loadCartFromStorage();
+    updateCartUI();
+  }
+});
 
 function initTopSellingAnimations() {
   const section = document.querySelector(".top-selling-section");
@@ -288,48 +320,6 @@ function initTopSellingAnimations() {
   }, { threshold: 0.2 });
   observer.observe(section);
 }
-
-const deliverySubmarine = document.querySelector(".delivery-submarine");
-let submarineLapProgress = 0;
-let submarineLastFrame = null;
-let submarineBoostStartedAt = null;
-let submarineWakeTimer;
-const submarineLapDuration = 50000;
-
-function animateSubmarineLap(timestamp) {
-  if (submarineLastFrame !== null && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const delta = timestamp - submarineLastFrame;
-    let speed = 1;
-    if (submarineBoostStartedAt !== null) {
-      const boostElapsed = timestamp - submarineBoostStartedAt;
-      const smoothStep = value => value * value * (3 - 2 * value);
-
-      if (boostElapsed < 1000) {
-        speed = 1 + smoothStep(boostElapsed / 1000);
-      } else if (boostElapsed < 2000) {
-        speed = 2;
-      } else if (boostElapsed < 4000) {
-        speed = 2 - smoothStep((boostElapsed - 2000) / 2000);
-      } else {
-        submarineBoostStartedAt = null;
-      }
-    }
-    submarineLapProgress = (submarineLapProgress + delta * speed / submarineLapDuration) % 1;
-    deliverySubmarine.style.offsetDistance = `${submarineLapProgress * 100}%`;
-  }
-  submarineLastFrame = timestamp;
-  window.requestAnimationFrame(animateSubmarineLap);
-}
-window.requestAnimationFrame(animateSubmarineLap);
-
-deliverySubmarine.addEventListener("click", () => {
-  window.clearTimeout(submarineWakeTimer);
-  deliverySubmarine.classList.remove("boosting");
-  void deliverySubmarine.offsetWidth;
-  submarineBoostStartedAt = performance.now();
-  deliverySubmarine.classList.add("boosting");
-  submarineWakeTimer = window.setTimeout(() => deliverySubmarine.classList.remove("boosting"), 1400);
-});
 
 function syncMusicToggle() {
   const audio = document.getElementById("backgroundMusic");
@@ -658,6 +648,7 @@ function quickAddToCart(itemId) {
 // 4. Cart Operations & Slide-in Drawer
 function addToCart(itemId, quantity = 1) {
   cart[itemId] = (cart[itemId] || 0) + quantity;
+  saveCartToStorage();
   updateCartUI();
   bumpCartBtn();
   showCartToast(itemId, quantity);
@@ -681,6 +672,7 @@ function changeCartItemQty(itemId, delta) {
   if (cart[itemId] <= 0) {
     delete cart[itemId];
   }
+  saveCartToStorage();
   updateCartUI();
 }
 
@@ -700,12 +692,10 @@ function updateCartUI() {
   let totalCount = 0;
   let totalAmount = 0;
   const cartItemsList = document.getElementById("cartItemsList");
-  const checkoutSummaryList = document.getElementById("checkoutSummaryList");
+  const cartDrawerSubtotal = document.getElementById("cartDrawerSubtotal");
 
   let itemsHtml = "";
-  let summaryHtml = "";
-
-  const itemIds = Object.keys(cart);
+  const itemIds = Object.keys(cart).filter(id => MENU_ITEMS.some(m => m.id === id));
 
   if (itemIds.length === 0) {
     itemsHtml = `
@@ -715,7 +705,6 @@ function updateCartUI() {
             <span class="w3-small">Add delicious dorm meals to begin!</span>
           </div>
         `;
-    summaryHtml = `<div class="summary-empty-state">No items selected yet. Choose your favorite meals from the menu above!</div>`;
   } else {
     itemIds.forEach(id => {
       const item = MENU_ITEMS.find(m => m.id === id);
@@ -742,77 +731,15 @@ function updateCartUI() {
               </div>
             </div>
           `;
-
-      summaryHtml += `
-            <div class="summary-item-row">
-              <div>
-                <b>${safeName}</b> <span class="summary-item-qty">&times; ${qty}</span>
-              </div>
-              <span>${formatPrice(subtotal)}</span>
-            </div>
-          `;
     });
   }
 
-  cartItemsList.innerHTML = itemsHtml;
-  checkoutSummaryList.innerHTML = summaryHtml;
-
-  cartCountBadge.textContent = totalCount;
-  cartBtnTotal.textContent = formatPrice(totalAmount);
-  document.getElementById("cartDrawerSubtotal").textContent = formatPrice(totalAmount);
-  document.getElementById("checkoutSubtotal").textContent = formatPrice(totalAmount);
-  document.getElementById("checkoutGrandTotal").textContent = formatPrice(totalAmount);
+  if (cartItemsList) cartItemsList.innerHTML = itemsHtml;
+  if (cartCountBadge) cartCountBadge.textContent = totalCount;
+  if (cartBtnTotal) cartBtnTotal.textContent = formatPrice(totalAmount);
+  if (cartDrawerSubtotal) cartDrawerSubtotal.textContent = formatPrice(totalAmount);
 }
 
 function proceedToCheckoutFromCart() {
-  toggleCartDrawer();
-  document.getElementById("checkoutHeader").scrollIntoView({ behavior: 'smooth' });
-}
-
-// 5. Checkout & Payment Selection
-function selectPayment(element) {
-  document.querySelectorAll(".payment-label").forEach(l => l.classList.remove("selected"));
-  element.classList.add("selected");
-  element.querySelector('input[type="radio"]').checked = true;
-}
-
-function handlePlaceOrder(event) {
-  event.preventDefault();
-
-  const itemIds = Object.keys(cart);
-  if (itemIds.length === 0) {
-    alert("Your cart is empty! Please choose items from the menu before placing an order.");
-    document.getElementById("menu").scrollIntoView({ behavior: 'smooth' });
-    return;
-  }
-
-  const studentName = document.getElementById("studentName").value.trim();
-  const studentPhone = document.getElementById("studentPhone").value.trim();
-  const dormBuilding = document.getElementById("dormBuilding").value;
-  const roomNumber = document.getElementById("roomNumber").value.trim();
-  const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
-  const grandTotal = document.getElementById("checkoutGrandTotal").textContent;
-
-  const orderNumber = "OB-" + Math.floor(100000 + Math.random() * 900000);
-
-  document.getElementById("successOrderDetails").innerHTML = `
-        <div><b>Order Number:</b> ${escapeHtml(orderNumber)}</div>
-        <div><b>Customer:</b> ${escapeHtml(studentName)} (${escapeHtml(studentPhone)})</div>
-        <div><b>Campus Delivery To:</b> ${escapeHtml(dormBuilding)}, Room ${escapeHtml(roomNumber)}</div>
-        <div><b>Payment:</b> ${escapeHtml(paymentMethod)} (${escapeHtml(grandTotal)})</div>
-        <div><b>Estimated Delivery Time:</b> 20 - 30 mins</div>
-      `;
-
-  document.getElementById("orderSuccessOverlay").classList.add("open");
-
-  // Reset cart and form
-  cart = {};
-  updateCartUI();
-  document.getElementById("checkoutForm").reset();
-  selectPayment(document.querySelector('.payment-label'));
-}
-
-function closeSuccessModal() {
-  document.getElementById("orderSuccessOverlay").classList.remove("open");
-  document.getElementById("menu").scrollIntoView({ behavior: 'smooth' });
+  window.location.href = "checkout.php";
 }
