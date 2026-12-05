@@ -236,7 +236,7 @@ body, h1, h2, h3, h4, h5, h6 {
   justify-content: center;
   background:
     linear-gradient(to bottom, rgba(3, 26, 41, 0.2) 0%, rgba(3, 26, 41, 0.08) 38%, rgba(3, 26, 41, 0.42) 82%, #07536b 100%),
-    url("../images/background/home.png") center / cover no-repeat;
+    url("../images/background/bg-1.jpg") center / cover no-repeat;
 }
 
 .home-section::after {
@@ -437,7 +437,7 @@ body, h1, h2, h3, h4, h5, h6 {
   isolation: isolate;
   --section-background:
     linear-gradient(rgba(2, 28, 42, 0.16), rgba(2, 28, 42, 0.2)),
-    url("../images/background/menu-reef-background.jpg");
+    url("../images/background/bg-2.jpg");
   background: var(--section-background);
   background-color: #07536b;
   background-size: 100% 100%, cover;
@@ -493,51 +493,68 @@ body, h1, h2, h3, h4, h5, h6 {
   text-shadow: 0 2px 8px rgba(0, 16, 30, 0.9), 0 0 14px rgba(0, 18, 32, 0.45);
 }
 
-/* Category Filter Bar */
+/* Category Filter Bar (Cartoon Ink Card Style) */
 .filter-bar {
-  display: flex;
+  display: inline-flex;
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  margin: 30px 0 40px;
+  gap: 10px;
+  margin: 28px auto 40px;
+  padding: 10px 14px;
   flex-wrap: wrap;
+  background: #fffdf7;
+  border: 3px solid #073b4c;
+  border-radius: 18px;
+  box-shadow: 0 6px 0 #073b4c, 0 12px 24px rgba(3, 26, 41, 0.28);
 }
 
 .filter-label {
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: #3b281f;
-  margin-right: 4px;
-  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #ff8c42;
+  color: #ffffff;
+  border: 2px solid #073b4c;
+  box-shadow: 0 3px 0 #073b4c;
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
 }
 
 .filter-btn {
-  background: #f3f7ff;
-  color: #315e96;
-  border: 1.5px solid #c6dcff;
-  padding: 10px 24px;
-  border-radius: 999px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  letter-spacing: 0.5px;
+  background: #eef6fb;
+  color: #073b4c;
+  border: 2px solid #073b4c;
+  padding: 8px 20px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.94rem;
+  letter-spacing: 0.4px;
   cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: 0 2px 8px rgba(15, 76, 129, 0.08);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease, color 0.2s ease;
+  box-shadow: 0 3px 0 #073b4c;
 }
 
 .filter-btn:hover {
   transform: translateY(-2px);
-  background: #e5efff;
-  border-color: var(--ocean-mid);
-  color: var(--ocean-deep);
-  box-shadow: 0 6px 16px rgba(15, 76, 129, 0.15);
+  background: #d9eefb;
+  color: #073b4c;
+  box-shadow: 0 5px 0 #073b4c;
+}
+
+.filter-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #073b4c;
 }
 
 .filter-btn.active {
-  background: linear-gradient(135deg, var(--ocean-deep) 0%, var(--ocean-mid) 100%);
+  background: #118ab2;
   color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 4px 14px rgba(15, 76, 129, 0.35);
+  border-color: #073b4c;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 3px 0 #073b4c;
 }
 
 /* Food Grid */
@@ -1178,34 +1195,6 @@ body, h1, h2, h3, h4, h5, h6 {
   font-weight: 800;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  body.volleyball-cursor-enabled,
-  body.volleyball-cursor-enabled * {
-    cursor: none !important;
-  }
-}
-
-.volleyball-cursor {
-  position: fixed;
-  z-index: 1000;
-  top: 0;
-  left: 0;
-  width: 46px;
-  height: 46px;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, -50%) rotate(var(--fish-angle, 0deg));
-  transition: opacity 0.12s ease;
-  will-change: left, top, transform;
-}
-
-.volleyball-cursor img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 2px 3px rgba(8, 35, 50, 0.35));
-}
-
 .volleyball-trail-particle {
   position: fixed;
   z-index: 999;
@@ -1730,7 +1719,7 @@ body, h1, h2, h3, h4, h5, h6 {
   isolation: isolate;
   --section-background:
     linear-gradient(to bottom, #031a29 0%, rgba(3, 26, 41, 0.82) 8%, rgba(3, 26, 41, 0.08) 32%, rgba(0, 14, 25, 0.2) 100%),
-    url("../images/background/checkout-deep-sea-background.jpg");
+    url("../images/background/bg-3.jpg");
   background: var(--section-background);
   background-color: #031a29;
   background-size: 100% 100%, cover;
@@ -2271,7 +2260,7 @@ body, h1, h2, h3, h4, h5, h6 {
       linear-gradient(to bottom, #07536b 0%, rgba(7, 83, 107, 0.58) 5%, transparent 20%),
       linear-gradient(to bottom, transparent 76%, #031a29 100%),
       linear-gradient(rgba(2, 28, 42, 0.16), rgba(2, 28, 42, 0.2)),
-      url("../images/background/menu-reef-background.jpg") center / cover no-repeat;
+      url("../images/background/bg-2.jpg") center / cover no-repeat;
   }
 }
 

@@ -152,17 +152,9 @@ function initCrabSpawning() {
 
 function initVolleyballCursor() {
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const ball = document.getElementById("volleyballCursor");
-  if (!ball) return;
-  document.body.classList.add("volleyball-cursor-enabled");
   document.addEventListener("pointermove", event => {
     const x = event.clientX;
     const y = event.clientY;
-    if (ball.style.opacity !== "1") {
-      ball.style.opacity = "1";
-    }
-    ball.style.left = `${x}px`;
-    ball.style.top = `${y}px`;
     if (lastCursorPoint) {
       const dx = x - lastCursorPoint.x;
       const dy = y - lastCursorPoint.y;
@@ -177,16 +169,9 @@ function initVolleyballCursor() {
         document.body.appendChild(particle);
         particle.addEventListener("animationend", () => particle.remove(), { once: true });
       }
-      if (distance > 1) {
-        const heading = Math.atan2(dy, dx) * (180 / Math.PI);
-        ball.style.setProperty("--fish-angle", `${heading}deg`);
-      }
     }
     lastCursorPoint = { x, y };
   }, { passive: true });
-  document.documentElement.addEventListener("mouseleave", () => { ball.style.opacity = "0"; });
-  document.documentElement.addEventListener("mouseenter", () => { ball.style.opacity = "1"; });
-  window.addEventListener("blur", () => { ball.style.opacity = "0"; });
 }
 
 document.addEventListener("click", event => {

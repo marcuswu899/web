@@ -101,7 +101,7 @@ try {
 
         <!-- Category Filter -->
         <div class="filter-bar">
-          <span class="filter-label">Filter:</span>
+          <span class="filter-label"><i class="fa fa-sliders" aria-hidden="true"></i> Filter</span>
           <button type="button" class="filter-btn active" data-category="all">All</button>
           <button type="button" class="filter-btn" data-category="staples">Staples</button>
           <button type="button" class="filter-btn" data-category="drinks-snacks">Drinks & Snacks</button>
@@ -384,10 +384,6 @@ try {
       <button id="spinWheelBtn" type="button" class="spin-wheel-btn" data-action="wheel-spin">SPIN</button>
       <p id="wheelResult" class="wheel-result" aria-live="polite"></p>
     </section>
-  </div>
-
-  <div id="volleyballCursor" class="volleyball-cursor" aria-hidden="true">
-    <img src="assets/images/decoration/fish-cursor.png" alt="" draggable="false" />
   </div>
 
   <div id="cartToast" class="cart-toast" role="status" aria-live="polite" aria-atomic="true">
