@@ -1103,8 +1103,8 @@ body, h1, h2, h3, h4, h5, h6 {
 
   .food-img-container {
     height: auto;
-    min-height: 0;
-    flex: 3.4;
+    min-height: 130px;
+    flex: 1 1 auto;
   }
 
   .food-placeholder-icon {
@@ -1118,20 +1118,21 @@ body, h1, h2, h3, h4, h5, h6 {
   }
 
   .food-card-body {
-    padding: 8px 14px 8px;
-    flex: 1;
-    min-height: 0;
+    padding: 10px 14px;
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: 6px;
   }
 
   .food-header {
-    margin-bottom: 2px;
+    margin-bottom: 0;
+    gap: 8px;
   }
 
   .food-title {
-    font-size: 1.05rem;
+    font-size: 0.98rem;
     line-height: 1.25;
   }
 
