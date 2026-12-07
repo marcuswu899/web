@@ -7,7 +7,7 @@ const MEAL_CATEGORIES = [
     'drinks-snacks' => 'Drinks & Snacks',
 ];
 
-const DEFAULT_MEAL_IMAGE = 'assets/images/meals/Clam Pasta.jpg';
+const DEFAULT_MEAL_IMAGE = 'assets/images/meals/1.jpg';
 
 /**
  * Map a database row from `meals` into the shape expected by storefront JS.

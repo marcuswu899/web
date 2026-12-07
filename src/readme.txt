@@ -31,7 +31,7 @@ Method A — Using phpMyAdmin:
 3) Click the `oceanbite` database in the left sidebar -> open the "Import" tab.
 4) Select `database/oceanbite.sql` and click "Import" / "Go".
 5) Verify two tables were created:
-   - `meals`  : 25 seeded menu items (15 staples, 10 drinks-snacks)
+   - `meals`  : 25 seeded menu items (14 staples, 11 drinks-snacks)
    - `admins` : 1 seeded administrator account (`admin` / `admin`)
 
 Method B — Using MySQL CLI:
@@ -86,7 +86,7 @@ The admin console is dedicated exclusively to managing the restaurant menu:
 2) Add a New Dish:
    Fill out Meal Name, Category (`Staples` or `Drinks & Snacks`), Price (NT$),
    Description, and choose an image from `assets/images/meals/` (defaults to
-   `Clam Pasta.jpg`) OR upload a new JPG/PNG/WebP image, then click "Add Meal".
+   `1.jpg`) OR upload a new JPG/PNG/WebP image, then click "Add Meal".
 3) Edit an Existing Dish:
    Click "Edit" on any row (`/admin.php?edit=<id>`). The left form populates
    with that dish's current database record. Modify any field (or pick/upload
