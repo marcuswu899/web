@@ -6,7 +6,7 @@
 
 ---
 
-## Part 1 — Project Highlights & User Experience (~30%)
+## Part 1 — Project Highlights & User Experience
 
 ### 1. Ocean Depth Narrative & Unified Cartoon Aesthetic
 The storefront unfolds vertically as a dive from the coastline down to the ocean floor:
@@ -25,7 +25,7 @@ The storefront unfolds vertically as a dive from the coastline down to the ocean
 
 ---
 
-## Part 2 — Technical Architecture & Implementation Details (~70%)
+## Part 2 — Technical Architecture & Implementation Details
 
 ### 1. Tech Stack & Runtime Environment
 | Layer | Technology | Notes |
