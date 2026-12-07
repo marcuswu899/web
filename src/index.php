@@ -154,20 +154,20 @@ try {
         <p class="top-selling-note">Student favorites at a glance</p>
         <div class="top-selling-list">
           <div class="top-selling-item">
-            <h3>Squid Ink Pasta</h3>
-            <div class="top-selling-track" role="progressbar" aria-label="Squid Ink Pasta popularity index" aria-valuemin="0" aria-valuemax="100" aria-valuenow="96"><span data-target="96" style="width:0%">0%</span></div>
+            <h3>Squid Ink Risotto</h3>
+            <div class="top-selling-track" role="progressbar" aria-label="Squid Ink Risotto popularity index" aria-valuemin="0" aria-valuemax="100" aria-valuenow="96"><span data-target="96" style="width:0%">0%</span></div>
           </div>
           <div class="top-selling-item">
-            <h3>Shrimp Pasta</h3>
-            <div class="top-selling-track" role="progressbar" aria-label="Shrimp Pasta popularity index" aria-valuemin="0" aria-valuemax="100" aria-valuenow="88"><span data-target="88" style="width:0%">0%</span></div>
+            <h3>Prawn Bisque Spaghettini</h3>
+            <div class="top-selling-track" role="progressbar" aria-label="Prawn Bisque Spaghettini popularity index" aria-valuemin="0" aria-valuemax="100" aria-valuenow="88"><span data-target="88" style="width:0%">0%</span></div>
           </div>
           <div class="top-selling-item">
-            <h3>Salmon Risotto</h3>
-            <div class="top-selling-track" role="progressbar" aria-label="Salmon Risotto popularity index" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82"><span data-target="82" style="width:0%">0%</span></div>
+            <h3>Prawn Tori Paitan Ramen</h3>
+            <div class="top-selling-track" role="progressbar" aria-label="Prawn Tori Paitan Ramen popularity index" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82"><span data-target="82" style="width:0%">0%</span></div>
           </div>
           <div class="top-selling-item">
-            <h3>Seafood Chowder</h3>
-            <div class="top-selling-track" role="progressbar" aria-label="Seafood Chowder popularity index" aria-valuemin="0" aria-valuemax="100" aria-valuenow="74"><span data-target="74" style="width:0%">0%</span></div>
+            <h3>Artisanal Brioche Burger</h3>
+            <div class="top-selling-track" role="progressbar" aria-label="Artisanal Brioche Burger popularity index" aria-valuemin="0" aria-valuemax="100" aria-valuenow="74"><span data-target="74" style="width:0%">0%</span></div>
           </div>
         </div>
         <p class="top-selling-disclaimer">Popularity index for featured menu picks.</p>
