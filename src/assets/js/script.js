@@ -118,7 +118,7 @@ function initCrabSpeechTypewriter() {
   if (!textEl) return;
 
   const lines = [
-    { text: "Look! It's my friend, squid!", holdMs: 1800 },
+    { text: "Look! It's my friend, Squid!", holdMs: 1800 },
     { text: "He's best-selling!", holdMs: 2800 }
   ];
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
