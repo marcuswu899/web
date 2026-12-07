@@ -1,4 +1,4 @@
-const DEFAULT_MEAL_IMAGE = "assets/images/meals/Clam Pasta.jpg";
+const DEFAULT_MEAL_IMAGE = "assets/images/meals/1.jpg";
 let MENU_ITEMS = Array.isArray(window.OCEANBITE_MENU_ITEMS) ? window.OCEANBITE_MENU_ITEMS : [];
 
 function escapeHtml(value) {
@@ -118,7 +118,7 @@ function initCrabSpeechTypewriter() {
   if (!textEl) return;
 
   const lines = [
-    { text: "Look! It's my friend, shrimp!", holdMs: 1800 },
+    { text: "Look! It's my friend, squid!", holdMs: 1800 },
     { text: "He's best-selling!", holdMs: 2800 }
   ];
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -680,7 +680,6 @@ function renderMenu(animateIn = false) {
     foodGrid.innerHTML = displayItems.map(item => {
       const safeId = escapeHtml(item.id);
       const safeName = escapeHtml(item.name);
-      const safeDesc = escapeHtml(item.desc);
       const safeImage = escapeHtml(item.image || DEFAULT_MEAL_IMAGE);
       return `
         <article class="food-card${animateIn ? " filter-fade-in" : ""}" data-item-id="${safeId}">
@@ -692,9 +691,8 @@ function renderMenu(animateIn = false) {
               <h3 class="food-title">${safeName}</h3>
               <span class="food-price">${formatPrice(item.price)}</span>
             </div>
-            <p class="food-desc">${safeDesc}</p>
             <div class="food-action">
-              <span class="view-detail-hint"><i data-lucide="info" aria-hidden="true"></i> Click to customize</span>
+              <span class="view-detail-hint"><i data-lucide="info" aria-hidden="true"></i> Click for more detail</span>
               <button type="button" class="quick-add-btn" data-item-id="${safeId}" title="Quick Add">
                 <i data-lucide="plus" aria-hidden="true"></i>
               </button>

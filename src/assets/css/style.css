@@ -503,9 +503,9 @@ body, h1, h2, h3, h4, h5, h6 {
 .home-crab .crab-friend-plate {
   position: absolute;
   left: 50%;
-  bottom: 62%;
+  bottom: 38%;
   transform: translateX(-50%);
-  width: 114%;
+  width: 112%;
   height: auto;
   pointer-events: none;
   z-index: 2;
@@ -515,7 +515,7 @@ body, h1, h2, h3, h4, h5, h6 {
 .crab-speech-bubble {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 46px);
+  bottom: calc(148% + 18px);
   transform: translateX(-50%);
   width: max-content;
   max-width: min(215px, 64vw);
@@ -774,7 +774,7 @@ body, h1, h2, h3, h4, h5, h6 {
 
 /* Food Image Area */
 .food-img-container {
-  height: 180px;
+  height: 230px;
   width: 100%;
   background: linear-gradient(135deg, #e5efff 0%, #c6dcff 100%);
   position: relative;
@@ -809,9 +809,11 @@ body, h1, h2, h3, h4, h5, h6 {
 }
 
 .food-card-body {
-  padding: 20px;
+  padding: 14px 18px 16px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
   flex: 1;
 }
 
@@ -1102,7 +1104,7 @@ body, h1, h2, h3, h4, h5, h6 {
   .food-img-container {
     height: auto;
     min-height: 0;
-    flex: 2;
+    flex: 3.4;
   }
 
   .food-placeholder-icon {
