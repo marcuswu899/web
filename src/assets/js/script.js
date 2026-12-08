@@ -706,17 +706,65 @@ function renderMenu(animateIn = false) {
   refreshIcons();
 
   // Render Pagination Buttons
+  renderPagination(totalPages);
+}
+
+function getVisiblePageTokens(current, total, isCompact) {
+  if (isCompact) {
+    if (total <= 3) {
+      return Array.from({ length: total }, (_, idx) => idx + 1);
+    }
+    const start = Math.max(1, Math.min(current - 1, total - 2));
+    const end = Math.min(total, start + 2);
+    const tokens = [];
+    if (start > 1) tokens.push("...");
+    for (let p = start; p <= end; p++) tokens.push(p);
+    if (end < total) tokens.push("...");
+    return tokens;
+  }
+
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, idx) => idx + 1);
+  }
+
+  const tokens = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) tokens.push("...");
+  for (let p = start; p <= end; p++) tokens.push(p);
+  if (end < total - 1) tokens.push("...");
+  tokens.push(total);
+  return tokens;
+}
+
+function renderPagination(totalPages) {
+  if (!pagination) return;
   if (totalPages <= 1) {
     pagination.innerHTML = "";
-  } else {
-    let pagHtml = `<button type="button" class="page-btn" data-action="page-previous" ${currentPage === 1 ? 'disabled' : ''}>&laquo;</button>`;
-    for (let i = 1; i <= totalPages; i++) {
-      pagHtml += `<button type="button" class="page-btn ${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
-    }
-    pagHtml += `<button type="button" class="page-btn" data-action="page-next" ${currentPage === totalPages ? 'disabled' : ''}>&raquo;</button>`;
-    pagination.innerHTML = pagHtml;
+    return;
   }
+
+  const availableWidth = pagination.clientWidth || window.innerWidth;
+  const estimatedFullWidth = (totalPages + 2) * 58;
+  const isCompact = window.innerWidth <= 520 || availableWidth < estimatedFullWidth;
+  const tokens = getVisiblePageTokens(currentPage, totalPages, isCompact);
+
+  let pagHtml = `<button type="button" class="page-btn" data-action="page-previous" aria-label="Previous page" ${currentPage === 1 ? "disabled" : ""}>&laquo;</button>`;
+  tokens.forEach(token => {
+    if (token === "...") {
+      pagHtml += `<span class="page-ellipsis" aria-hidden="true">&hellip;</span>`;
+    } else {
+      pagHtml += `<button type="button" class="page-btn ${token === currentPage ? "active" : ""}" data-page="${token}">${token}</button>`;
+    }
+  });
+  pagHtml += `<button type="button" class="page-btn" data-action="page-next" aria-label="Next page" ${currentPage === totalPages ? "disabled" : ""}>&raquo;</button>`;
+  pagination.innerHTML = pagHtml;
 }
+
+window.addEventListener("resize", () => {
+  const totalPages = Math.ceil(getFilteredItems().length / ITEMS_PER_PAGE) || 1;
+  renderPagination(totalPages);
+}, { passive: true });
 
 function changePage(direction) {
   currentPage += direction;
