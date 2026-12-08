@@ -1,3 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/meals_repository.php';
+
+$menuItems = [];
+$dbLoadError = false;
+
+try {
+    $pdo = getDbConnection();
+    $menuItems = fetchFrontendMeals($pdo);
+} catch (Throwable $e) {
+    $dbLoadError = true;
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +24,7 @@
   <link rel="stylesheet" href="https://www.w3schools.com/w3css/6/w3.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:300,400,600,700,800">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/assets/css/style.css') ?>">
 </head>
 
 <body>
@@ -21,7 +38,7 @@
   <nav class="w3-sidebar w3-collapse w3-white" id="mySidebar">
     <button data-action="menu-close" class="w3-button w3-hide-large w3-right w3-large sidebar-close-btn" aria-label="Close menu">&times;</button>
     <div class="sidebar-brand">
-      <img src="images/whale-sidebar.png" alt="" aria-hidden="true">
+      <img src="assets/images/decoration/whale-sidebar.png" alt="" aria-hidden="true">
       <h1>OCEANBITE</h1>
       <p>Campus Virtual Kitchen</p>
     </div>
@@ -33,7 +50,7 @@
         <i class="fa fa-cutlery fa-fw w3-margin-right"></i>MENU
       </a>
       <a href="#topSellingTitle" data-action="top-selling-nav" class="w3-bar-item w3-button nav-link">
-        <img class="sidebar-nav-icon" src="images/top-selling.png" alt="" aria-hidden="true">TOP-SELLING
+        <img class="sidebar-nav-icon" src="assets/images/decoration/top-selling.png" alt="" aria-hidden="true">TOP-SELLING
       </a>
       <a href="#checkoutHeader" data-action="menu-close" class="w3-bar-item w3-button nav-link">
         <i class="fa fa-credit-card fa-fw w3-margin-right"></i>CHECKOUT
@@ -67,8 +84,12 @@
         <p class="home-tagline">Pause the Books, Taste the Ocean.</p>
         <a href="#menu" class="start-order-btn">START ORDER</a>
       </div>
-      <button type="button" class="home-crab" aria-label="Create another crab">
-        <img src="images/crab.png" alt="">
+      <button type="button" class="home-crab home-crab-original" aria-label="Create another crab">
+        <span class="crab-speech-bubble" aria-live="polite">
+          <span class="crab-speech-text"></span><span class="crab-speech-cursor" aria-hidden="true">|</span>
+        </span>
+        <img class="crab-friend-plate" src="assets/images/decoration/my-friend.png" alt="" aria-hidden="true">
+        <img class="crab-body" src="assets/images/decoration/crab.png" alt="">
       </button>
     </section>
 
@@ -86,6 +107,12 @@
           <button type="button" class="filter-btn" data-category="drinks-snacks">Drinks & Snacks</button>
         </div>
       </div>
+
+      <?php if ($dbLoadError): ?>
+        <p class="w3-panel w3-pale-red w3-border w3-round-large w3-padding" role="alert">
+          Unable to load the menu from MySQL right now. Please check your database configuration.
+        </p>
+      <?php endif; ?>
 
       <!-- Food Grid (Max 6 per page) -->
       <div id="foodGrid" class="food-grid"></div>
@@ -129,7 +156,7 @@
         </div>
 
         <div class="checkout-sea-life" aria-hidden="true">
-          <img src="images/checkout-octopus.svg" alt="" />
+          <img src="assets/images/decoration/checkout-octopus.svg" alt="" />
         </div>
 
         <div class="checkout-grid">
@@ -237,7 +264,7 @@
           </div>
           <button type="button" class="delivery-submarine" aria-label="Boost submarine">
             <span class="submarine-wake" aria-hidden="true"></span>
-            <img src="images/checkout-submarine.png" alt="">
+            <img src="assets/images/decoration/checkout-submarine.png" alt="">
           </button>
         </div>
       </div>
@@ -246,11 +273,13 @@
     <!-- 5. Footer Section -->
     <footer id="contact" class="site-footer">
       <div class="footer-contact">
-        <img src="images/contact.png" alt="Contact Us" class="footer-contact-img">
+        <img src="assets/images/decoration/contact.png" alt="Contact Us" class="footer-contact-img">
         <span>0966092556</span>
       </div>
       <div class="footer-credit">
         Powered by <a href="https://www.w3schools.com/w3css/default.asp" target="_blank" rel="noopener noreferrer">w3.css</a>
+        <span class="footer-separator" aria-hidden="true">&middot;</span>
+        <a href="admin.php" class="footer-admin-link">Admin</a>
       </div>
     </footer>
 
@@ -298,7 +327,7 @@
   </div>
 
   <audio id="backgroundMusic" autoplay loop preload="auto" muted>
-    <source src="music/Oceans%20(Where%20Feet%20May%20Fail).mp3" type="audio/mpeg">
+    <source src="assets/music/Oceans%20(Where%20Feet%20May%20Fail).mp3" type="audio/mpeg">
   </audio>
 
   <!-- Cart Slide-in Drawer -->
@@ -350,7 +379,7 @@
       <p>Spin the wheel and let fate choose.</p>
       <div class="wheel-pointer" aria-hidden="true"></div>
       <div class="wheel-frame">
-        <svg id="foodWheel" viewBox="0 0 500 500" role="img" aria-label="Wheel with all ten menu items"></svg>
+        <svg id="foodWheel" viewBox="0 0 500 500" role="img" aria-label="Wheel with all menu items"></svg>
       </div>
       <button id="spinWheelBtn" type="button" class="spin-wheel-btn" data-action="wheel-spin">SPIN</button>
       <p id="wheelResult" class="wheel-result" aria-live="polite"></p>
@@ -358,7 +387,7 @@
   </div>
 
   <div id="volleyballCursor" class="volleyball-cursor" aria-hidden="true">
-    <img src="images/fish-cursor.png" alt="" draggable="false" />
+    <img src="assets/images/decoration/fish-cursor.png" alt="" draggable="false" />
   </div>
 
   <div id="cartToast" class="cart-toast" role="status" aria-live="polite" aria-atomic="true">
@@ -370,9 +399,10 @@
     <span class="cart-toast-progress" aria-hidden="true"></span>
   </div>
 
-  <script src="script.js"></script>
+  <script>
+    window.OCEANBITE_MENU_ITEMS = <?= json_encode($menuItems, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+  </script>
+  <script src="assets/js/script.js?v=<?= filemtime(__DIR__ . '/assets/js/script.js') ?>"></script>
 
 </body>
 </html>
-
-

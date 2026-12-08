@@ -236,7 +236,7 @@ body, h1, h2, h3, h4, h5, h6 {
   justify-content: center;
   background:
     linear-gradient(to bottom, rgba(3, 26, 41, 0.2) 0%, rgba(3, 26, 41, 0.08) 38%, rgba(3, 26, 41, 0.42) 82%, #07536b 100%),
-    url("images/home.png") center / cover no-repeat;
+    url("../images/background/home.png") center / cover no-repeat;
 }
 
 .home-section::after {
@@ -317,16 +317,86 @@ body, h1, h2, h3, h4, h5, h6 {
   height: auto;
   padding: 0;
   border: 0;
+  overflow: visible;
   background: transparent;
   cursor: pointer;
   animation: crab-patrol 20s ease-in-out infinite alternate,
     crab-bob 0.7s ease-in-out infinite alternate;
 }
 
-.home-crab img {
+.home-crab img.crab-body {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.home-crab .crab-friend-plate {
+  position: absolute;
+  left: 50%;
+  bottom: 62%;
+  transform: translateX(-50%);
+  width: 114%;
+  height: auto;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 4px 6px rgba(7, 59, 76, 0.35));
+}
+
+.crab-speech-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 46px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(215px, 64vw);
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #073b4c;
+  border: 2px solid #073b4c;
+  box-shadow: 0 8px 20px rgba(7, 59, 76, 0.28);
+  font-size: clamp(0.72rem, 1.3vw, 0.85rem);
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.crab-speech-bubble::before,
+.crab-speech-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+
+.crab-speech-bubble::before {
+  bottom: -11px;
+  border-width: 10px 8px 0 8px;
+  border-color: #073b4c transparent transparent transparent;
+}
+
+.crab-speech-bubble::after {
+  bottom: -7px;
+  border-width: 8px 6px 0 6px;
+  border-color: rgba(255, 255, 255, 0.96) transparent transparent transparent;
+}
+
+.crab-speech-cursor {
+  display: inline-block;
+  margin-left: 1px;
+  font-weight: 700;
+  color: #e76f51;
+  animation: crab-cursor-blink 0.75s steps(1) infinite;
+}
+
+@keyframes crab-cursor-blink {
+  50% { opacity: 0; }
 }
 
 .home-crab:focus-visible {
@@ -367,7 +437,7 @@ body, h1, h2, h3, h4, h5, h6 {
   isolation: isolate;
   --section-background:
     linear-gradient(rgba(2, 28, 42, 0.16), rgba(2, 28, 42, 0.2)),
-    url("images/menu-reef-background.jpg");
+    url("../images/background/menu-reef-background.jpg");
   background: var(--section-background);
   background-color: #07536b;
   background-size: 100% 100%, cover;
@@ -887,6 +957,7 @@ body, h1, h2, h3, h4, h5, h6 {
     line-height: 1.35;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -1659,7 +1730,7 @@ body, h1, h2, h3, h4, h5, h6 {
   isolation: isolate;
   --section-background:
     linear-gradient(to bottom, #031a29 0%, rgba(3, 26, 41, 0.82) 8%, rgba(3, 26, 41, 0.08) 32%, rgba(0, 14, 25, 0.2) 100%),
-    url("images/checkout-deep-sea-background.jpg");
+    url("../images/background/checkout-deep-sea-background.jpg");
   background: var(--section-background);
   background-color: #031a29;
   background-size: 100% 100%, cover;
@@ -1791,7 +1862,8 @@ body, h1, h2, h3, h4, h5, h6 {
     animation: none;
   }
   .home-crab.is-spawning img,
-  .home-crab.is-disappearing {
+  .home-crab.is-disappearing,
+  .crab-speech-cursor {
     animation: none;
   }
   .delivery-submarine {
@@ -2199,7 +2271,7 @@ body, h1, h2, h3, h4, h5, h6 {
       linear-gradient(to bottom, #07536b 0%, rgba(7, 83, 107, 0.58) 5%, transparent 20%),
       linear-gradient(to bottom, transparent 76%, #031a29 100%),
       linear-gradient(rgba(2, 28, 42, 0.16), rgba(2, 28, 42, 0.2)),
-      url("images/menu-reef-background.jpg") center / cover no-repeat;
+      url("../images/background/menu-reef-background.jpg") center / cover no-repeat;
   }
 }
 
@@ -2236,4 +2308,20 @@ body, h1, h2, h3, h4, h5, h6 {
 
 .footer-credit a:hover {
   color: #ffffff;
+}
+
+.footer-separator {
+  margin: 0 8px;
+  color: #6b7d89;
+}
+
+.footer-credit a.footer-admin-link {
+  color: #8c9ba5;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.footer-credit a.footer-admin-link:hover {
+  color: var(--sand-gold);
+  text-decoration: underline;
 }
