@@ -11,6 +11,7 @@ Port          : 3306
 Charset       : utf8mb4 (collation: utf8mb4_unicode_ci)
 
 Key Files:
+- Environment File  : .env (template: .env.example; blocked from HTTP via .htaccess)
 - Connection Config : config/database.php
 - Shared DB Layer   : includes/meals_repository.php
 - Schema & Seed SQL : database/oceanbite.sql
@@ -47,21 +48,22 @@ Method B — Using MySQL CLI:
 
 3. Database Connection Notes & How to Log In
 --------------------------------------------
-How PHP Connects (`config/database.php`):
+How PHP Connects (`config/database.php` + `.env`):
 - PHP uses PDO (`pdo_mysql`) with strict settings:
   `ERRMODE_EXCEPTION`, `FETCH_ASSOC`, and `ATTR_EMULATE_PREPARES => false`.
-- By default, `config/database.php` reads optional environment variables first:
+- Configuration resolution order (highest priority first):
+  1) System / Docker environment variables (`OCEANBITE_DB_*`)
+  2) `.env` file in the `src/` root (parsed natively by PHP with zero dependencies)
+  3) Built-in fallback defaults in `config/database.php`
+- Variables supported:
   `OCEANBITE_DB_HOST`, `OCEANBITE_DB_PORT`, `OCEANBITE_DB_NAME`,
   `OCEANBITE_DB_USER`, `OCEANBITE_DB_PASS`.
-- If those environment variables are not set, it falls back to:
-  host = 'mysql', port = '3306', dbname = 'oceanbite',
-  username = 'oceanbite_user', password = 'oceanbite_pass'.
 
 Important for Local XAMPP / WAMP / Non-Docker Environments:
-- If you run this project on a local XAMPP/MySQL server instead of Docker,
-  change `'host'` in `config/database.php` from `'mysql'` to `'127.0.0.1'`
-  (or `'localhost'`), and adjust `'dbname'`, `'username'`, and `'password'`
-  if your MySQL server uses different credentials.
+- Copy `.env.example` to `.env` (if not present) and change `OCEANBITE_DB_HOST`
+  from `mysql` to `127.0.0.1` (or `localhost`), then adjust `OCEANBITE_DB_NAME`,
+  `OCEANBITE_DB_USER`, and `OCEANBITE_DB_PASS` to match your local MySQL server.
+  Changes take effect immediately without restarting Apache.
 - Make sure PHP's `pdo_mysql` and `fileinfo` extensions are enabled in `php.ini`.
 
 Logging into the Database Directly:
