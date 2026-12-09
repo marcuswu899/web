@@ -66,7 +66,7 @@ body, h1, h2, h3, h4, h5, h6 {
   height: 100vh;
   max-height: 100vh;
   z-index: 100;
-  width: 300px;
+  width: 340px;
   border: none;
   border-right: 1px solid rgba(144, 224, 239, 0.24);
   border-radius: 0;
@@ -321,7 +321,7 @@ body, h1, h2, h3, h4, h5, h6 {
     top: 0;
     height: 100vh;
     max-height: 100vh;
-    width: 300px;
+    width: 340px;
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -333,8 +333,12 @@ body, h1, h2, h3, h4, h5, h6 {
     padding: 4px 10px 24px 12px !important;
   }
 
+  #mySidebar .nav-link {
+    white-space: nowrap;
+  }
+
   .boxed-inner {
-    margin-left: 320px !important;
+    margin-left: 360px !important;
   }
 
   #menuToggleBtn {
@@ -347,7 +351,7 @@ body, h1, h2, h3, h4, h5, h6 {
     display: flex;
     top: 0;
     left: 0 !important;
-    width: min(320px, calc(100vw - 32px));
+    width: min(340px, calc(100vw - 32px));
     height: 100vh;
     max-height: 100vh;
     border-radius: 0;
@@ -1047,13 +1051,13 @@ body, h1, h2, h3, h4, h5, h6 {
 @media (min-width: 993px) {
   .home-section {
     width: 100vw;
-    margin-left: min(-320px, calc((1600px - 100vw) / 2 - 320px));
-    padding-left: 320px;
+    margin-left: min(-360px, calc((1600px - 100vw) / 2 - 360px));
+    padding-left: 360px;
   }
 
   .home-crab {
     --crab-size: clamp(76px, 8vw, 110px);
-    --crab-start: 336px;
+    --crab-start: 376px;
     --crab-end: calc(100vw - var(--crab-size) - 24px);
   }
 
@@ -1071,7 +1075,7 @@ body, h1, h2, h3, h4, h5, h6 {
     z-index: -1;
     top: 0;
     bottom: 0;
-    left: min(-300px, calc((1600px - 100vw) / 2 - 300px));
+    left: min(-340px, calc((1600px - 100vw) / 2 - 340px));
     width: 100vw;
     background: linear-gradient(145deg, #07354c, #061f33 72%);
   }
@@ -2435,9 +2439,9 @@ body, h1, h2, h3, h4, h5, h6 {
   }
 
   .site-footer {
-    width: calc(100% + 320px);
-    margin-left: -320px;
-    padding-left: 304px;
+    width: calc(100% + 360px);
+    margin-left: -360px;
+    padding-left: 344px;
   }
 
   .checkout-section:not(.checkout-standalone)::before,
@@ -2454,7 +2458,7 @@ body, h1, h2, h3, h4, h5, h6 {
 
   .checkout-section:not(.checkout-standalone)::before,
   .slot-section::before {
-    left: min(-320px, calc((1600px - 100vw) / 2 - 320px));
+    left: min(-360px, calc((1600px - 100vw) / 2 - 360px));
     background-color: #031a29;
     background-size: 100% 100%, cover;
     background-position: center center;
@@ -2482,7 +2486,7 @@ body, h1, h2, h3, h4, h5, h6 {
     z-index: -1;
     top: calc(100vh - 2px);
     bottom: auto;
-    left: min(-320px, calc((1600px - 100vw) / 2 - 320px));
+    left: min(-360px, calc((1600px - 100vw) / 2 - 360px));
     width: 100vw;
     height: calc(130vh + 2px);
     background:
