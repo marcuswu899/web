@@ -609,6 +609,12 @@ if ($isLoggedIn && $pdo instanceof PDO) {
         }
       }
 
+      let mealModalBackdropDown = false;
+
+      overlayEl?.addEventListener("pointerdown", event => {
+        mealModalBackdropDown = event.target === overlayEl;
+      });
+
       document.getElementById("openCreateMealBtn")?.addEventListener("click", () => openMealModal(null));
 
       document.addEventListener("click", event => {
@@ -620,9 +626,19 @@ if ($isLoggedIn && $pdo instanceof PDO) {
           return;
         }
 
-        if (event.target.closest("[data-close-modal]") || event.target === overlayEl) {
+        if (event.target.closest("[data-close-modal]")) {
+          mealModalBackdropDown = false;
           closeMealModal();
+          return;
         }
+
+        if (event.target === overlayEl && mealModalBackdropDown) {
+          mealModalBackdropDown = false;
+          closeMealModal();
+          return;
+        }
+
+        mealModalBackdropDown = false;
       });
 
       document.addEventListener("keydown", event => {

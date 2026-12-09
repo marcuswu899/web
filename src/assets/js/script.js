@@ -798,13 +798,21 @@ function openDetailModal(itemId) {
   document.getElementById("detailModalOverlay").classList.add("open");
 }
 
+let detailModalBackdropDown = false;
+document.getElementById("detailModalOverlay")?.addEventListener("pointerdown", event => {
+  detailModalBackdropDown = event.target.id === "detailModalOverlay";
+});
+
 function closeDetailModal() {
   document.getElementById("detailModalOverlay").classList.remove("open");
   activeModalItem = null;
+  detailModalBackdropDown = false;
 }
 
 function closeModalOnOverlay(e) {
-  if (e.target.id === "detailModalOverlay") {
+  const shouldClose = detailModalBackdropDown && e.target.id === "detailModalOverlay";
+  detailModalBackdropDown = false;
+  if (shouldClose) {
     closeDetailModal();
   }
 }
