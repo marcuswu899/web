@@ -106,21 +106,22 @@ function validateMealInput(array $post, array $availableImages): array
  */
 function handleOptionalImageUpload(array $file, string $mealName, array &$errors): ?string
 {
-    $uploadError = $file['error'] ?? UPLOAD_ERR_NO_FILE;
-    if ($uploadError === UPLOAD_ERR_NO_FILE) {
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
         return null;
     }
 
-    if ($uploadError === UPLOAD_ERR_INI_SIZE || $uploadError === UPLOAD_ERR_FORM_SIZE) {
-        $errors[] = sprintf(
-            'Uploaded image exceeds the server size limit (%s).',
-            ini_get('upload_max_filesize') ?: '10M'
-        );
-        return null;
-    }
-
-    if ($uploadError !== UPLOAD_ERR_OK) {
-        $errors[] = sprintf('Image upload failed (error code %d). Please try again.', (int) $uploadError);
+    $errorCode = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($errorCode !== UPLOAD_ERR_OK) {
+        if ($errorCode === UPLOAD_ERR_INI_SIZE || $errorCode === UPLOAD_ERR_FORM_SIZE) {
+            $errors[] = sprintf(
+                'Uploaded image is too large for server limit (max %s).',
+                ini_get('upload_max_filesize') ?: '2M'
+            );
+        } elseif ($errorCode === UPLOAD_ERR_PARTIAL) {
+            $errors[] = 'Image upload was interrupted. Please try again.';
+        } else {
+            $errors[] = sprintf('Image upload failed (error code %d). Please try again.', $errorCode);
+        }
         return null;
     }
 
@@ -172,6 +173,9 @@ try {
 $availableImages = listAvailableMealImages(__DIR__);
 $csrfToken = getCsrfToken();
 $formErrors = [];
+$openModalOnLoad = false;
+$modalMode = 'create';
+$editingMealId = 0;
 $formValues = [
     'name' => '',
     'category' => 'staples',
@@ -182,10 +186,7 @@ $formValues = [
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo instanceof PDO) {
     if (empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
-        setFlash(
-            'error',
-            sprintf('Uploaded file is too large (exceeds server post_max_size of %s).', ini_get('post_max_size') ?: '12M')
-        );
+        setFlash('error', 'Uploaded payload is too large for server limit (max ' . (ini_get('post_max_size') ?: '8M') . ').');
         redirectAdmin();
     }
 
@@ -244,15 +245,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo instanceof PDO) {
                 }
 
                 $formErrors[] = 'Target meal record was not found.';
-            } else {
-                $formValues = [
-                    'name' => $data['name'],
-                    'category' => $data['category'],
-                    'price' => (string) ($_POST['price'] ?? ''),
-                    'description' => $data['description'],
-                    'image_path' => $data['image_path'],
-                ];
             }
+
+            // Re-open modal with submitted values when validation fails
+            $openModalOnLoad = true;
+            $modalMode = $action === 'update_meal' ? 'edit' : 'create';
+            $editingMealId = (int) ($editId ?? 0);
+            $formValues = [
+                'name' => $data['name'],
+                'category' => $data['category'],
+                'price' => (string) ($_POST['price'] ?? ''),
+                'description' => $data['description'],
+                'image_path' => $data['image_path'],
+            ];
         } elseif ($action === 'delete_meal') {
             $mealId = (int) ($_POST['meal_id'] ?? 0);
             $existing = $mealId > 0 ? findMealById($pdo, $mealId) : null;
@@ -270,17 +275,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo instanceof PDO) {
 $isLoggedIn = !empty($_SESSION['admin_logged_in']);
 $flash = popFlash();
 $meals = [];
-$editingMeal = null;
 
 if ($isLoggedIn && $pdo instanceof PDO) {
     $meals = fetchAllMeals($pdo);
-    $editParam = isset($_GET['edit']) ? (int) $_GET['edit'] : 0;
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['meal_id']) && ($_POST['action'] ?? '') === 'update_meal') {
-        $editParam = (int) $_POST['meal_id'];
-    }
-    if ($editParam > 0) {
-        $editingMeal = findMealById($pdo, $editParam);
-        if ($editingMeal && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    if (!$openModalOnLoad && isset($_GET['edit'])) {
+        $editParam = (int) $_GET['edit'];
+        $editingMeal = $editParam > 0 ? findMealById($pdo, $editParam) : null;
+        if ($editingMeal) {
+            $openModalOnLoad = true;
+            $modalMode = 'edit';
+            $editingMealId = (int) $editingMeal['id'];
             $formValues = [
                 'name' => (string) $editingMeal['name'],
                 'category' => (string) $editingMeal['category'],
@@ -371,7 +375,7 @@ if ($isLoggedIn && $pdo instanceof PDO) {
             <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="admin">
           </div>
 
-          <div class="form-actions">
+          <div class="form-actions" style="border-top: 0; padding-top: 0;">
             <button type="submit" class="btn btn-primary" style="width: 100%;">
               <i data-lucide="log-in" aria-hidden="true"></i> Sign In
             </button>
@@ -387,36 +391,82 @@ if ($isLoggedIn && $pdo instanceof PDO) {
         </div>
       <?php endif; ?>
 
-      <?php if (!empty($formErrors)): ?>
-        <div class="alert alert-error">
-          <?php foreach ($formErrors as $error): ?>
-            <div><?= e($error) ?></div>
+      <div class="admin-toolbar">
+        <h2 class="admin-toolbar-title">
+          <i data-lucide="layout-grid" aria-hidden="true"></i>
+          Menu Items
+          <span class="admin-toolbar-count"><?= count($meals) ?></span>
+        </h2>
+        <button type="button" id="openCreateMealBtn" class="btn btn-success">
+          <i data-lucide="plus-circle" aria-hidden="true"></i> Add New Meal
+        </button>
+      </div>
+
+      <section class="admin-meals-grid" aria-label="Menu items grid">
+        <?php if (empty($meals)): ?>
+          <div class="admin-empty-state">
+            No meals found in database. Click <strong>Add New Meal</strong> to create your first dish.
+          </div>
+        <?php else: ?>
+          <?php foreach ($meals as $meal): ?>
+            <article class="admin-meal-card">
+              <div class="admin-meal-thumb-wrap" data-open-edit="<?= (int) $meal['id'] ?>" title="Click to edit">
+                <img class="admin-meal-thumb" src="<?= e((string) $meal['image_path']) ?>" alt="<?= e((string) $meal['name']) ?>" loading="lazy" decoding="async">
+              </div>
+              <div class="admin-meal-card-body">
+                <h3 class="admin-meal-title"><?= e((string) $meal['name']) ?></h3>
+                <div class="admin-meal-actions">
+                  <button type="button" class="btn btn-primary btn-sm btn-edit-meal" data-open-edit="<?= (int) $meal['id'] ?>">
+                    <i data-lucide="pencil" aria-hidden="true"></i> Edit
+                  </button>
+                  <form method="post" action="admin.php" class="inline-form"
+                        onsubmit="return confirm('Delete <?= e((string) $meal['name']) ?>?');">
+                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                    <input type="hidden" name="action" value="delete_meal">
+                    <input type="hidden" name="meal_id" value="<?= (int) $meal['id'] ?>">
+                    <button type="submit" class="btn btn-danger btn-sm" title="Delete" aria-label="Delete <?= e((string) $meal['name']) ?>">
+                      <i data-lucide="trash-2" aria-hidden="true"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </article>
           <?php endforeach; ?>
-        </div>
-      <?php endif; ?>
+        <?php endif; ?>
+      </section>
+    </main>
 
-      <div class="admin-grid">
-        <section class="card">
-          <h2 class="card-title">
-            <span>
-              <i data-lucide="<?= $editingMeal ? 'pencil' : 'plus-circle' ?>" aria-hidden="true"></i>
-              <?= $editingMeal ? 'Edit Meal #' . (int) $editingMeal['id'] : 'Add New Meal' ?>
-            </span>
+    <!-- Overlay Add / Edit Meal Modal -->
+    <div id="mealEditorOverlay" class="admin-modal-overlay<?= $openModalOnLoad ? ' open' : '' ?>" aria-hidden="<?= $openModalOnLoad ? 'false' : 'true' ?>">
+      <section class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="mealModalHeading">
+        <div class="admin-modal-header">
+          <h2 id="mealModalHeading" class="admin-modal-title">
+            <i data-lucide="<?= $modalMode === 'edit' ? 'pencil' : 'plus-circle' ?>" aria-hidden="true"></i>
+            <span id="mealModalTitleText"><?= $modalMode === 'edit' ? 'Edit Meal #' . $editingMealId : 'Add New Meal' ?></span>
           </h2>
+          <button type="button" class="admin-modal-close" data-close-modal aria-label="Close editor">&times;</button>
+        </div>
 
-          <form method="post" action="admin.php<?= $editingMeal ? '?edit=' . (int) $editingMeal['id'] : '' ?>" enctype="multipart/form-data">
-            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-            <input type="hidden" name="action" value="<?= $editingMeal ? 'update_meal' : 'create_meal' ?>">
-            <?php if ($editingMeal): ?>
-              <input type="hidden" name="meal_id" value="<?= (int) $editingMeal['id'] ?>">
-            <?php endif; ?>
+        <?php if (!empty($formErrors)): ?>
+          <div class="alert alert-error" id="modalServerErrors">
+            <?php foreach ($formErrors as $error): ?>
+              <div><?= e($error) ?></div>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
 
-            <div class="form-group">
-              <label for="mealName">Meal Name</label>
-              <input type="text" id="mealName" name="name" maxlength="120" required
-                     value="<?= e($formValues['name']) ?>" placeholder="e.g. Garlic Butter Scallop Pasta">
-            </div>
+        <form id="mealEditorForm" method="post" action="admin.php" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+          <input type="hidden" id="mealFormAction" name="action" value="<?= $modalMode === 'edit' ? 'update_meal' : 'create_meal' ?>">
+          <input type="hidden" id="mealFormId" name="meal_id" value="<?= $editingMealId > 0 ? $editingMealId : '' ?>">
 
+          <div class="form-group">
+            <label for="mealName">Meal Name</label>
+            <input type="text" id="mealName" name="name" maxlength="120" required
+                   value="<?= e($formValues['name']) ?>" placeholder="e.g. Squid Ink Risotto">
+          </div>
+
+          <div class="modal-form-grid">
             <div class="form-group">
               <label for="mealCategory">Category</label>
               <select id="mealCategory" name="category" required>
@@ -431,120 +481,155 @@ if ($isLoggedIn && $pdo instanceof PDO) {
             <div class="form-group">
               <label for="mealPrice">Price (NT$)</label>
               <input type="number" id="mealPrice" name="price" min="1" max="100000" step="1" required
-                     value="<?= e($formValues['price']) ?>" placeholder="e.g. 160">
+                     value="<?= e($formValues['price']) ?>" placeholder="e.g. 175">
             </div>
-
-            <div class="form-group">
-              <label for="mealDescription">Description</label>
-              <textarea id="mealDescription" name="description" rows="4" required
-                        placeholder="Short English description displayed on the menu card and modal"><?= e($formValues['description']) ?></textarea>
-            </div>
-
-            <div class="form-group">
-              <label for="mealImageSelect">Existing Meal Image</label>
-              <select id="mealImageSelect" name="image_path">
-                <?php foreach ($availableImages as $imgPath): ?>
-                  <option value="<?= e($imgPath) ?>" <?= $formValues['image_path'] === $imgPath ? 'selected' : '' ?>>
-                    <?= e(basename($imgPath)) ?>
-                  </option>
-                <?php endforeach; ?>
-              </select>
-
-              <div class="image-preview-box">
-                <img id="mealImagePreview" src="<?= e($formValues['image_path']) ?>" alt="Preview">
-                <span id="mealImagePathLabel" class="image-preview-path"><?= e($formValues['image_path']) ?></span>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="mealImageFile">Or Upload New Image (Optional)</label>
-              <input type="file" id="mealImageFile" name="image_file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
-              <span class="form-hint">Allowed formats: JPG, PNG, or WebP. <strong>Maximum file size: 2 MB.</strong> Leave empty to use the selected image above.</span>
-              <span id="mealImageSizeWarning" class="form-error-hint" role="alert" hidden></span>
-            </div>
-
-            <div class="form-actions">
-              <button type="submit" class="btn btn-success">
-                <i data-lucide="save" aria-hidden="true"></i>
-                <?= $editingMeal ? 'Save Changes' : 'Add Meal' ?>
-              </button>
-              <?php if ($editingMeal): ?>
-                <a href="admin.php" class="btn btn-secondary">Cancel</a>
-              <?php endif; ?>
-            </div>
-          </form>
-        </section>
-
-        <section class="card">
-          <h2 class="card-title">
-            <span><i data-lucide="list" aria-hidden="true"></i> Menu Items (<?= count($meals) ?>)</span>
-          </h2>
-
-          <div class="table-wrap">
-            <table class="meals-table">
-              <thead>
-                <tr>
-                  <th>Image</th>
-                  <th>Meal</th>
-                  <th>Category</th>
-                  <th>Price</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                <?php if (empty($meals)): ?>
-                  <tr>
-                    <td colspan="5" style="text-align:center; color: var(--text-muted); padding: 24px;">
-                      No meals found in database. Add your first dish on the left.
-                    </td>
-                  </tr>
-                <?php else: ?>
-                  <?php foreach ($meals as $meal): ?>
-                    <tr>
-                      <td>
-                        <img class="meal-thumb" src="<?= e((string) $meal['image_path']) ?>" alt="<?= e((string) $meal['name']) ?>">
-                      </td>
-                      <td>
-                        <div class="meal-name"><?= e((string) $meal['name']) ?></div>
-                        <div class="meal-desc-cell"><?= e((string) $meal['description']) ?></div>
-                      </td>
-                      <td>
-                        <span class="badge badge-<?= e((string) $meal['category']) ?>">
-                          <?= e(MEAL_CATEGORIES[$meal['category']] ?? (string) $meal['category']) ?>
-                        </span>
-                      </td>
-                      <td><strong>NT$<?= number_format((int) $meal['price']) ?></strong></td>
-                      <td>
-                        <div class="row-actions">
-                          <a href="admin.php?edit=<?= (int) $meal['id'] ?>" class="btn btn-primary btn-sm" title="Edit">
-                            <i data-lucide="pencil" aria-hidden="true"></i> Edit
-                          </a>
-                          <form method="post" action="admin.php" class="inline-form"
-                                onsubmit="return confirm('Delete <?= e((string) $meal['name']) ?>?');">
-                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                            <input type="hidden" name="action" value="delete_meal">
-                            <input type="hidden" name="meal_id" value="<?= (int) $meal['id'] ?>">
-                            <button type="submit" class="btn btn-danger btn-sm" title="Delete">
-                              <i data-lucide="trash-2" aria-hidden="true"></i>
-                            </button>
-                          </form>
-                        </div>
-                      </td>
-                    </tr>
-                  <?php endforeach; ?>
-                <?php endif; ?>
-              </tbody>
-            </table>
           </div>
-        </section>
-      </div>
-    </main>
+
+          <div class="form-group">
+            <label for="mealDescription">Description</label>
+            <textarea id="mealDescription" name="description" rows="4" required
+                      placeholder="English description displayed in the menu detail modal"><?= e($formValues['description']) ?></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="mealImageSelect">Existing Meal Image</label>
+            <select id="mealImageSelect" name="image_path">
+              <?php foreach ($availableImages as $imgPath): ?>
+                <option value="<?= e($imgPath) ?>" <?= $formValues['image_path'] === $imgPath ? 'selected' : '' ?>>
+                  <?= e(basename($imgPath)) ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+
+            <div class="image-preview-box">
+              <img id="mealImagePreview" src="<?= e($formValues['image_path']) ?>" alt="Preview">
+              <span id="mealImagePathLabel" class="image-preview-path"><?= e($formValues['image_path']) ?></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="mealImageFile">Or Upload New Image (Optional)</label>
+            <input type="file" id="mealImageFile" name="image_file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+            <span class="form-hint">Allowed formats: JPG, PNG, or WebP. <strong>Maximum file size: 2 MB.</strong> Leave empty to use the selected image above.</span>
+            <span id="mealImageSizeWarning" class="form-error-hint" role="alert" hidden></span>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+            <button type="submit" id="mealSubmitBtn" class="btn btn-success">
+              <i data-lucide="save" aria-hidden="true"></i>
+              <span id="mealSubmitLabel"><?= $modalMode === 'edit' ? 'Save Changes' : 'Add Meal' ?></span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
 
     <script>
+      const ADMIN_MEALS = <?= json_encode($meals, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+      const DEFAULT_IMAGE = <?= json_encode(DEFAULT_MEAL_IMAGE, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?>;
+
+      const overlayEl = document.getElementById("mealEditorOverlay");
+      const titleTextEl = document.getElementById("mealModalTitleText");
+      const actionInput = document.getElementById("mealFormAction");
+      const idInput = document.getElementById("mealFormId");
+      const nameInput = document.getElementById("mealName");
+      const categoryInput = document.getElementById("mealCategory");
+      const priceInput = document.getElementById("mealPrice");
+      const descInput = document.getElementById("mealDescription");
       const selectEl = document.getElementById("mealImageSelect");
       const fileEl = document.getElementById("mealImageFile");
       const previewEl = document.getElementById("mealImagePreview");
       const pathLabelEl = document.getElementById("mealImagePathLabel");
+      const sizeWarningEl = document.getElementById("mealImageSizeWarning");
+      const submitBtn = document.getElementById("mealSubmitBtn");
+      const submitLabelEl = document.getElementById("mealSubmitLabel");
+
+      const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+
+      function resetFileInputState() {
+        if (fileEl) fileEl.value = "";
+        if (sizeWarningEl) {
+          sizeWarningEl.hidden = true;
+          sizeWarningEl.textContent = "";
+        }
+        if (submitBtn) submitBtn.disabled = false;
+      }
+
+      function setPreviewPath(path) {
+        const safePath = path || DEFAULT_IMAGE;
+        if (selectEl) {
+          const hasOption = Array.from(selectEl.options).some(opt => opt.value === safePath);
+          selectEl.value = hasOption ? safePath : DEFAULT_IMAGE;
+        }
+        const activeVal = selectEl ? selectEl.value : safePath;
+        if (previewEl) previewEl.src = activeVal;
+        if (pathLabelEl) pathLabelEl.textContent = activeVal;
+      }
+
+      function openMealModal(meal = null) {
+        const serverErr = document.getElementById("modalServerErrors");
+        if (serverErr) serverErr.remove();
+        resetFileInputState();
+
+        if (meal) {
+          titleTextEl.textContent = `Edit Meal #${meal.id}`;
+          actionInput.value = "update_meal";
+          idInput.value = String(meal.id);
+          nameInput.value = meal.name || "";
+          categoryInput.value = meal.category || "staples";
+          priceInput.value = String(meal.price ?? "");
+          descInput.value = meal.description || "";
+          setPreviewPath(meal.image_path || DEFAULT_IMAGE);
+          submitLabelEl.textContent = "Save Changes";
+        } else {
+          titleTextEl.textContent = "Add New Meal";
+          actionInput.value = "create_meal";
+          idInput.value = "";
+          nameInput.value = "";
+          categoryInput.value = "staples";
+          priceInput.value = "";
+          descInput.value = "";
+          setPreviewPath(DEFAULT_IMAGE);
+          submitLabelEl.textContent = "Add Meal";
+        }
+
+        overlayEl.classList.add("open");
+        overlayEl.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        nameInput.focus();
+      }
+
+      function closeMealModal() {
+        overlayEl.classList.remove("open");
+        overlayEl.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (window.location.search.includes("edit=")) {
+          window.history.replaceState({}, "", "admin.php");
+        }
+      }
+
+      document.getElementById("openCreateMealBtn")?.addEventListener("click", () => openMealModal(null));
+
+      document.addEventListener("click", event => {
+        const editTrigger = event.target.closest("[data-open-edit]");
+        if (editTrigger) {
+          const mealId = Number(editTrigger.dataset.openEdit);
+          const meal = ADMIN_MEALS.find(item => Number(item.id) === mealId);
+          if (meal) openMealModal(meal);
+          return;
+        }
+
+        if (event.target.closest("[data-close-modal]") || event.target === overlayEl) {
+          closeMealModal();
+        }
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && overlayEl.classList.contains("open")) {
+          closeMealModal();
+        }
+      });
 
       if (selectEl && previewEl && pathLabelEl) {
         selectEl.addEventListener("change", () => {
@@ -554,22 +639,11 @@ if ($isLoggedIn && $pdo instanceof PDO) {
       }
 
       if (fileEl && previewEl && pathLabelEl) {
-        const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
-        const sizeWarningEl = document.getElementById("mealImageSizeWarning");
-        const submitBtn = fileEl.closest("form")?.querySelector('button[type="submit"]');
-
         fileEl.addEventListener("change", () => {
           const file = fileEl.files && fileEl.files[0];
           if (!file) {
-            if (sizeWarningEl) {
-              sizeWarningEl.hidden = true;
-              sizeWarningEl.textContent = "";
-            }
-            if (submitBtn) submitBtn.disabled = false;
-            if (selectEl) {
-              previewEl.src = selectEl.value;
-              pathLabelEl.textContent = selectEl.value;
-            }
+            resetFileInputState();
+            setPreviewPath(selectEl ? selectEl.value : DEFAULT_IMAGE);
             return;
           }
 
@@ -580,10 +654,7 @@ if ($isLoggedIn && $pdo instanceof PDO) {
               sizeWarningEl.hidden = false;
             }
             if (submitBtn) submitBtn.disabled = true;
-            if (selectEl) {
-              previewEl.src = selectEl.value;
-              pathLabelEl.textContent = selectEl.value;
-            }
+            setPreviewPath(selectEl ? selectEl.value : DEFAULT_IMAGE);
             return;
           }
 
